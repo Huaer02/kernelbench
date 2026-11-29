@@ -1,0 +1,31 @@
+{
+  "failure_reflection": "The single failed trajectory compiled but failed numerical correctness with an empty check log, indicating the agent wrote a complex hand-written wmma transposed-convolution kernel with parity-based weight packing and strided epilogue stores, then did not surface or act on a correctness check. The failure combines a process gap (no verification gate before benchmarking) with algorithmic risk (custom transposed-conv index mapping and fused clamp/scale algebra were not validated against a reference).",
+  "success_reflection": "No successful trajectories were supplied, so there are no positive patterns to merge. The proposed edits are derived from the failure mode and standard correctness-first optimization practice.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Correctness-first staged workflow with verification gate",
+      "rule_markdown": "## Correctness-first staged workflow\n- Before writing any custom CUDA/Triton kernel, implement a minimal correct `ModelNew` using PyTorch ops (e.g., `F.conv_transpose2d` plus elementwise ops) and run `kb-eval compile` then `kb-eval check` until it passes.\n- Only after a passing baseline, replace one submodule at a time with a custom kernel; after each replacement re-run `kb-eval compile` and `kb-eval check`.\n- Never run `kb-eval bench` until `kb-eval check` passes. If a custom kernel fails check, revert to the last passing version and isolate the failing transformation.\n- If the check log is empty or ambiguous, run a direct numerical sanity test comparing `ModelNew` output to `Model` output on random inputs with matching shapes/dtypes and report max abs/rel error.",
+      "rationale": "The failed attempt jumped directly to a complex wmma kernel, produced incorrect output, and left the check log empty; a staged gate would have caught the error before benchmarking."
+    },
+    {
+      "op": "add",
+      "title": "Transposed-convolution parity mapping and reference validation",
+      "rule_markdown": "## Transposed-convolution custom-kernel safety\n- For `ConvTranspose2d` with stride > 1, output pixels partition by the parity of `(oh + padding) mod stride` and `(ow + padding) mod stride`; each parity class receives a different subset of kernel taps. Do not hand-code this mapping without an assertion.\n- Build the packed-weight layout programmatically and validate it against `torch.nn.functional.conv_transpose2d` on a small random tensor (one batch, small spatial size) for every parity class before launching the full kernel.\n- Validate output addressing with a simple contiguous store first; only then add strides, vectorization, or wmma tile stores.\n- Check that bias terms (conv bias and any extra bias) are added in the correct order relative to the fused elementwise chain.",
+      "rationale": "The failed kernel used a 4-class parity packing and interleaved strided stores; such index math is a common source of silent numerical errors."
+    },
+    {
+      "op": "add",
+      "title": "Safe algebraic fusion of clamp/scale chains",
+      "rule_markdown": "## Safe algebraic fusion of clamp/scale chains\n- For a chain `clamp(x, 0, 1) -> *s -> clamp(0, 1) -> /s`, simplify only when `s > 0`: the result equals `clamp(x, 0, min(1, 1/s))`. If `s` can be zero or negative, keep the exact operation order.\n- Compute simplified bounds on the host or as a compile-time constant; verify the fused epilogue against the unfused reference on random inputs that include negative values, zero, and values above the clamp bounds.\n- When in doubt, keep the exact sequence of clamp/multiply/divide operations; a wrong algebraic fusion is a correctness failure, not an optimization.",
+      "rationale": "The failed kernel fused the clamp/scale chain in the epilogue; algebra is correct only for positive scale and must be guarded and verified."
+    },
+    {
+      "op": "add",
+      "title": "Custom-kernel correctness debugging protocol",
+      "rule_markdown": "## Custom-kernel correctness debugging protocol\n- If a custom kernel fails `kb-eval check`, bisect: first disable the fused epilogue and compare the raw convolution against `F.conv_transpose2d`; then add bias, clamp, scale, and divide one stage at a time, checking after each stage.\n- Compare intermediate tensors stage by stage using `torch.allclose` with a documented tolerance; print max absolute and relative error and the index of the worst element.\n- Verify dtype, device, contiguity, and output layout (NCHW vs NHWC) between the custom kernel and the reference; ensure `ModelNew` parameter names and shapes match `Model` so state dicts load cleanly.\n- Use deterministic small inputs (fixed seed) for debugging, and only switch to full-size random inputs after the small case matches.",
+      "rationale": "The failure produced no check log and no intermediate comparison; a bisection protocol localizes the bug to conv mapping, epilogue fusion, or layout."
+    }
+  ],
+  "updated_meta_guidance": "Enforce a correctness gate: passing PyTorch baseline -> kb-eval check -> incremental kernel replacement with check after every change. Validate parity/index mappings and algebraic fusions against reference ops before benchmarking. Never bench unverified code; if check fails, bisect conv vs epilogue and compare intermediates."
+}

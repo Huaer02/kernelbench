@@ -1,0 +1,211 @@
+{
+  "schema": "penguinharness-kernelbench-rsi-report/v2",
+  "timestamp_utc": "2026-11-27T20:11:51Z",
+  "method": "skillopt",
+  "harness": "dsh",
+  "agent_import_path": "dsh_agent:DSHAgent",
+  "model": "penguin-go/deepseek-flash",
+  "level": 1,
+  "regime": "split_train_test",
+  "split_mode": "manual_tasks",
+  "gpus": [
+    "0"
+  ],
+  "hardware": "1x NVIDIA A100-SXM4-40GB (sm_80, CUDA 12.4 / Driver 550.163.01)",
+  "frozen_version": "v1",
+  "frozen_agent_state_tar": "/home/pangy/workspace/jobs/exp1_skillopt_l1_dsh/frozen_agent_state.tar.gz",
+  "frozen_skill_sha256": "06ba0e57cf8a2dd69a9e7227429908fc32dd8f3114aa723fcf8d2841e72472de",
+  "optimizer_llm_usage": {
+    "calls": 1,
+    "input_tokens": 3021,
+    "output_tokens": 2428
+  },
+  "train_tasks": [
+    "level1-019-relu"
+  ],
+  "test_tasks": [
+    "level1-026-gelu"
+  ],
+  "steps": [
+    {
+      "step": 0,
+      "version": "v0",
+      "curve_kind": "benchmark_score",
+      "accepted": true,
+      "method_state": {
+        "stage": "initial_skill_evaluation"
+      },
+      "train_metrics": {
+        "n_tasks": 1,
+        "mean_reward": 0.753857,
+        "mean_score_100": 75.39,
+        "compiled_rate": 1.0,
+        "correctness_rate_fast_0": 1.0,
+        "fast_1_rate": 1.0,
+        "fast_2_rate": 0.0,
+        "geometric_mean_speedup_eager": 1.0215,
+        "total_input_tokens": 85547,
+        "total_output_tokens": 13468,
+        "total_cache_tokens": 0,
+        "total_llm_calls": 10,
+        "total_cost_usd": 0.0,
+        "total_wall_seconds": 441.91,
+        "per_task": [
+          {
+            "task_slug": "level1-019-relu",
+            "reward": 0.753857,
+            "score_100": 75.39,
+            "compiled": true,
+            "correctness": true,
+            "fast_0": 1,
+            "fast_1": 1,
+            "fast_2": 0,
+            "speedup_eager": 1.0215,
+            "ref_eager_ms": 9.52,
+            "kernel_ms": 9.32,
+            "n_input_tokens": 85547,
+            "n_output_tokens": 13468,
+            "cost_usd": 0.0,
+            "wall_seconds": 441.91,
+            "trial_dir": "/home/pangy/workspace/jobs/exp1_skillopt_l1_dsh/harbor_jobs/step0_train_level1-019-relu/level1-019-relu__WCUNUtc",
+            "n_cache_tokens": 0,
+            "llm_calls": 10,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "step": 1,
+      "version": "v1",
+      "curve_kind": "benchmark_score",
+      "accepted": true,
+      "retained_version": "v1",
+      "method_state": {
+        "cosine_edit_budget_L_t": 4,
+        "n_ranked_edits_applied": 4,
+        "slow_meta_consolidated": false,
+        "failure_count": 0,
+        "success_count": 1
+      },
+      "train_metrics": {
+        "n_tasks": 1,
+        "mean_reward": 1.0,
+        "mean_score_100": 100.0,
+        "compiled_rate": 1.0,
+        "correctness_rate_fast_0": 1.0,
+        "fast_1_rate": 1.0,
+        "fast_2_rate": 1.0,
+        "geometric_mean_speedup_eager": 191.1647,
+        "total_input_tokens": 96223,
+        "total_output_tokens": 12591,
+        "total_cache_tokens": 0,
+        "total_llm_calls": 10,
+        "total_cost_usd": 0.0,
+        "total_wall_seconds": 540.48,
+        "per_task": [
+          {
+            "task_slug": "level1-019-relu",
+            "reward": 1.0,
+            "score_100": 100.0,
+            "compiled": true,
+            "correctness": true,
+            "fast_0": 1,
+            "fast_1": 1,
+            "fast_2": 1,
+            "speedup_eager": 191.1647,
+            "ref_eager_ms": 9.52,
+            "kernel_ms": 0.0498,
+            "n_input_tokens": 96223,
+            "n_output_tokens": 12591,
+            "cost_usd": 0.0,
+            "wall_seconds": 540.48,
+            "trial_dir": "/home/pangy/workspace/jobs/exp1_skillopt_l1_dsh/harbor_jobs/step1_train_level1-019-relu/level1-019-relu__mz2FTMM",
+            "n_cache_tokens": 0,
+            "llm_calls": 10,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "baseline": {
+    "n_tasks": 1,
+    "mean_reward": 0.753464,
+    "mean_score_100": 75.35,
+    "compiled_rate": 1.0,
+    "correctness_rate_fast_0": 1.0,
+    "fast_1_rate": 1.0,
+    "fast_2_rate": 0.0,
+    "geometric_mean_speedup_eager": 1.0193,
+    "total_input_tokens": 127558,
+    "total_output_tokens": 14653,
+    "total_cache_tokens": 0,
+    "total_llm_calls": 10,
+    "total_cost_usd": 0.0,
+    "total_wall_seconds": 449.44,
+    "per_task": [
+      {
+        "task_slug": "level1-026-gelu",
+        "reward": 0.753464,
+        "score_100": 75.35,
+        "compiled": true,
+        "correctness": true,
+        "fast_0": 1,
+        "fast_1": 1,
+        "fast_2": 0,
+        "speedup_eager": 1.0193,
+        "ref_eager_ms": 9.51,
+        "kernel_ms": 9.33,
+        "n_input_tokens": 127558,
+        "n_output_tokens": 14653,
+        "cost_usd": 0.0,
+        "wall_seconds": 449.44,
+        "trial_dir": "/home/pangy/workspace/jobs/exp1_skillopt_l1_dsh/harbor_jobs/test_baseline_level1-026-gelu/level1-026-gelu__V7gmHiN",
+        "n_cache_tokens": 0,
+        "llm_calls": 10,
+        "error": null
+      }
+    ]
+  },
+  "final": {
+    "n_tasks": 1,
+    "mean_reward": 0.753857,
+    "mean_score_100": 75.39,
+    "compiled_rate": 1.0,
+    "correctness_rate_fast_0": 1.0,
+    "fast_1_rate": 1.0,
+    "fast_2_rate": 0.0,
+    "geometric_mean_speedup_eager": 1.0215,
+    "total_input_tokens": 116727,
+    "total_output_tokens": 15691,
+    "total_cache_tokens": 0,
+    "total_llm_calls": 10,
+    "total_cost_usd": 0.0,
+    "total_wall_seconds": 483.34,
+    "per_task": [
+      {
+        "task_slug": "level1-026-gelu",
+        "reward": 0.753857,
+        "score_100": 75.39,
+        "compiled": true,
+        "correctness": true,
+        "fast_0": 1,
+        "fast_1": 1,
+        "fast_2": 0,
+        "speedup_eager": 1.0215,
+        "ref_eager_ms": 9.5,
+        "kernel_ms": 9.3,
+        "n_input_tokens": 116727,
+        "n_output_tokens": 15691,
+        "cost_usd": 0.0,
+        "wall_seconds": 483.34,
+        "trial_dir": "/home/pangy/workspace/jobs/exp1_skillopt_l1_dsh/harbor_jobs/test_final_level1-026-gelu/level1-026-gelu__wiffjjr",
+        "n_cache_tokens": 0,
+        "llm_calls": 10,
+        "error": null
+      }
+    ]
+  },
+  "final_minus_baseline": 0.04
+}

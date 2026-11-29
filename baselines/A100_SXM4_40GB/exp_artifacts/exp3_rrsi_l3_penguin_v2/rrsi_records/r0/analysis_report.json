@@ -1,0 +1,28 @@
+{
+  "failure_modes": [
+    "Turn-budget exhaustion: reached max turns (18) during late-stage kernel micro-tuning after adding shared-memory padding, preventing a clean wrap-up/checkpoint.",
+    "Over-optimization / diminishing-returns pursuit: continued modifying the kernel template for padding/bank-conflict mitigation instead of locking in the already correct and faster implementation.",
+    "Brittle source-rewriting workflow: relied on repeated string replacements and grep verification to patch CUDA template code, increasing risk of incomplete or hard-to-audit changes.",
+    "Insufficient experiment triage: did not clearly prioritize measuring the padding variant against the existing correct fast path before consuming remaining turns."
+  ],
+  "capability_gaps": [
+    "Budget-aware optimization planning: ability to reserve turns for validation, benchmarking, and finalization instead of spending them on iterative source edits.",
+    "Incremental benchmark gating: should benchmark each kernel variant promptly and keep/rollback based on measured gain rather than continuing speculative tuning.",
+    "Robust code transformation: preferable AST/structured edits or smaller patch units over many fragile string replacements in CUDA/C++ templates.",
+    "Stopping criteria for kernel tuning: knowing when a correct 1.5x speedup is good enough to preserve and when further micro-optimization is unlikely to pay off within budget."
+  ],
+  "success_habits": [
+    "Preserved correctness and compilation for the MLP task while achieving a 1.5007x eager speedup.",
+    "Implemented a real CUDA/TF32-style tiled MLP kernel rather than falling back to trivial wrappers.",
+    "Used parameterized kernel templates (BN, BK, STAGES, VEC, and added PAD) to support tunable configurations.",
+    "Maintained dispatch fallback paths for vectorized and scalar variants.",
+    "Verified edit propagation with grep after source modifications.",
+    "Kept the optimized path working despite the eventual max-turn abort."
+  ],
+  "digests": [
+    {
+      "task": "level3-001-mlp",
+      "digest": "MLP forward with large dense layers. Incumbent produced a compiled, correct CUDA kernel at 7.13 ms versus 10.7 ms eager, for 1.5007x speedup and score 83.06. Trace shows late-stage addition of shared-memory padding (PAD/LD) to the tiled kernel, followed by grep verification and then a max-turns abort. Preserve the correct fast kernel and parameterized template; avoid extending source-rewrite micro-tuning loops without checkpointing and benchmarking."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "failure_reflection": "No failed or slow trajectories were supplied. The near-miss issues visible in successful runs were non-kernel friction: a static-check rejection caused by the literal substring \"pass\" in source text, and an auxiliary verification script that OOMed from its own oversized allocations. Both can waste turns or zero an otherwise correct, near-ceiling result.",
+  "success_reflection": "Both successful trajectories were memory-bound elementwise activations that reached roughly 1.02x eager latency, consistent with the bandwidth ceiling. Correctness and compilation passed. The main missed opportunities were source-hygiene and verification-budget discipline rather than kernel-design changes, validating the existing roofline gate and bounded autotune guidance.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Static-check-safe source hygiene",
+      "rule_markdown": "### Static-check-safe source hygiene\nBefore finalizing `model_new.py`, search the entire file for the literal substring `pass` case-insensitively, including comments, docstrings, and string literals. The static checker may reject any occurrence even when it is not a Python statement. Rephrase wording such as \"single-pass\" and remove stray `pass` statements. Re-run `kb-eval compile` after edits and require a valid static check; a failed static check can zero the performance score even when correctness and benchmarking pass.",
+      "rationale": "A successful trajectory lost turns and initially received a zero estimated score because a docstring containing the substring \"pass\" triggered the static checker. This guardrail prevents a non-performance issue from masking a correct, near-ceiling kernel."
+    },
+    {
+      "op": "add",
+      "title": "Low-memory edge-case verification",
+      "rule_markdown": "### Low-memory edge-case verification\nUse `kb-eval check` and `kb-eval bench` as the authoritative full-size correctness and timing gates. For supplementary robustness tests, allocate only small tensors such as scalars, empty tensors, non-contiguous views, and odd sizes, and avoid duplicating full-size input, output, and reference tensors in the same ad-hoc script. If an auxiliary script OOMs, treat it as test-harness memory pressure rather than a kernel failure; free tensors, reduce test shapes, and do not spend turns debugging evaluator internals.",
+      "rationale": "A successful trajectory wasted turns on an OOM caused by its own large auxiliary allocations, while evaluator checks already covered the official workload. Keeping supplementary tests small preserves turn budget and avoids confusing harness memory pressure with kernel defects."
+    }
+  ],
+  "updated_meta_guidance": "Prioritize roofline classification and one bounded autotune pass before deep exploration. For memory-bound elementwise kernels, calibrate with a copy-kernel baseline and stop when within noise of the bandwidth ceiling. Require static-check-clean source before benchmarking, including removal of the literal substring \"pass\" from comments, docstrings, and strings. Use evaluator commands for full-size validation and keep supplementary edge-case tests small to avoid OOM. Preserve compilation, static-check, and numerical-correctness gates before performance tuning, and avoid inspecting evaluator internals."
+}

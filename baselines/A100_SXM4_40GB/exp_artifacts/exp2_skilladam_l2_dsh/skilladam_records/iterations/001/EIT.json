@@ -1,0 +1,28 @@
+[
+  {
+    "id": "issue-1",
+    "problem": "When every Triton configuration in the sweep died with the same immediate hard crash (rc -11) right after the pre-launch print, the agent treated it as a tuning problem and burned the whole rollout running additional block-size / warp-count / stage-count combinations. The Skill mentioned segfaults only as a debugging aside of equal weight to tuning, gave no way to attribute the crash to a specific layer of the stack, and stated no stop rule, so a single reproducible crash never escalated into a diagnosis.",
+    "status": "resolved",
+    "attempted_fixes": [
+      {
+        "iteration": 1,
+        "fix": "Rewrote the crash guidance: made 'one crash = stop tuning' and 'switch toolchains, not configs' hard rules; added a four-rung smoke ladder (plain torch op -> Triton elementwise -> minimal Triton tl.dot tile -> production tile) with an explicit decision table so the first failing rung names the culprit deterministically; collapsed segfault handling into a single-pass triage whose terminal action for a broken tl.dot path is to abandon Triton immediately; bounded sweeps (at most a handful of configs, abort on first crash, persist a tuning ledger).",
+        "accepted": true,
+        "outcome": "Resolved. The revised Skill drove the agent off the config sweep and onto a different toolchain after the crash signal; the rollout then produced a compiled, numerically correct kernel and a positive speedup instead of another round of identical rc -11 failures."
+      }
+    ]
+  },
+  {
+    "id": "issue-2",
+    "problem": "The escape hatch the Skill recommended (dropping to hand-written CUDA C++ compiled at runtime) was described only in vague prose. There was no adaptable kernel skeleton, no guidance on staging/tiling structure, and no rule for how to fold fused elementwise/affine epilogue math into the kernel, so an agent told to 'switch toolchains' had nothing concrete to write and could hardcode epilogue coefficients that only match one instantiation of the reference algebra.",
+    "status": "resolved",
+    "attempted_fixes": [
+      {
+        "iteration": 1,
+        "fix": "Replaced the vague CUDA C++ paragraph with a concrete, copy-adaptable load_inline tiled-GEMM skeleton (shared-memory staging, async copy pipeline, tensor-core fragments, tiled epilogue store) plus the epilogue-coefficient rule: derive affine coefficients from the reference algebra on the host and pass them in, never hardcode them. Added host-side and numeric self-check steps around the generated module.",
+        "accepted": true,
+        "outcome": "Resolved. With the skeleton in place the fallback path compiled and ran on the first try, matched the reference within tight tolerance, and delivered a measured throughput above the eager baseline, confirming the switch-toolchain guidance is now actionable rather than aspirational."
+      }
+    ]
+  }
+]

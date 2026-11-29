@@ -1,0 +1,52 @@
+--- SKILL.md (current)
++++ SKILL.md (candidate)
+@@ -1,7 +1,7 @@
+ ---
+ name: kernelbench-optimization
+ description: "GPU kernel optimization workflow for KernelBench Level 1 operators on NVIDIA A100 (sm_80) / H100 (sm_90): inspect, classify the workload, implement one correct custom kernel, gate it, tune within a bounded budget, and finalize."
+-version: 2026.11.28.1
++version: 2026.11.28.3
+ ---
+ 
+ # KernelBench GPU Kernel Optimization (v0 — Initial Draft)
+@@ -23,6 +23,9 @@
+ - State the target explicitly: memory-bound -> practical memory bandwidth ceiling;
+   compute-bound -> achieved vs peak FLOPs for the operator's arithmetic intensity.
+ 
++### Use the evaluation CLI as a documented black box
++- Use the documented CLI commands (`kb-eval info/compile/check/bench`) as a black box. Do not spend turns reading or reverse-engineering `/usr/local/bin/kb-eval`, the static checker, timing internals, or installed framework source; inspect internals only when a documented command fails in a way you cannot resolve from its output.
++
+ ## 2. Implement one correct kernel first
+ 
+ - Keep `ModelNew` self-contained and independent of `Model`: no high-level compute calls
+@@ -37,6 +40,9 @@
+   a single pass over the input where the math allows, and block/warp-level reduction
+   primitives instead of global-memory scratch.
+ 
++### Write the scored deliverable before tuning or tooling exploration
++- **Deliverable first.** Immediately after `kb-eval info` and reading `/workspace/model.py`, write a minimal correct `ModelNew` to `/workspace/model_new.py` before any sweep, profiler harness, or source-code exploration. A missing or non-importable candidate file scores zero regardless of later measurements.
++
+ ## 3. Gate, then measure
+ 
+ - `kb-eval compile /workspace/model_new.py --backend <cuda|triton>` compiles and runs the
+@@ -45,10 +51,18 @@
+ - Never claim an improvement without a passing `check`. Fix compile or correctness failures
+   before any performance work.
+ 
++### Reserve the final turns for a gated deliverable
++- Reserve the last two turns of the turn budget for a final `kb-eval compile`,
++  `kb-eval check` and `kb-eval bench` on `/workspace/model_new.py`, and leave that file
++  importable and correct. If the candidate is not yet gated when the checkpoint arrives,
++  stop exploring and make it pass `check` before any further tuning.
++
+ ## 4. Bounded tuning
+ 
+-- Make at most one bounded sweep over block size, vector width, launch shape and unroll
+-  factor, measured with CUDA events in a single script; select by median latency.
++- Make at most one small bounded sweep (a handful of variants, not a general autotuner)
++  over block size, vector width, launch shape and unroll factor, measured with CUDA events
++  in a single script; select by median latency. If the sweep script fails to compile, fix it
++  at most once; otherwise stop sweeping and finalize the best gated candidate.
+ - Stop when the kernel is within a few percent of the measured ceiling, or when two
+   consecutive measurements stop improving; finalize instead of exploring further.
+ - Add fast-math intrinsics only after correctness passes, and re-run `kb-eval check`

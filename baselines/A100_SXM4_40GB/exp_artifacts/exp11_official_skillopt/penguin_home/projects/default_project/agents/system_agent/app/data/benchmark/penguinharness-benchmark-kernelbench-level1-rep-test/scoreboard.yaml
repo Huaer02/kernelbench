@@ -1,0 +1,48 @@
+evaluations:
+  - time: 2026-11-28T17:33:35Z
+    agent_id: kb_target
+    version: 1
+    provider: penguin-go
+    model_id: deepseek-flash
+    thinking_level: max
+    summary_title: "SkillOpt baseline (State v1) — pre-learning Agent State, no learned Skill"
+    summary: "Frozen pre-learning kb_target State (no learned task-solving Skill) on the held-out
+      Test case, R=1. The agent produced a fused custom kernel that compiled, passed correctness and
+      reached 16.26x over eager, saturating the normalized reward (score 100.00)."
+    score: 100.00
+    cost: 0.028449
+    duration_ms: 310975
+    cases:
+      - case: CASE-005-level1-040-layernorm
+        score: 100.00
+        cost: 0.028449
+        duration_ms: 310975
+        runs:
+          - score: 100.00
+            cost: 0.028449
+            duration_ms: 310975
+            session_id: "harbor:level1-040-layernorm__9uV88qY"
+  - time: 2026-11-28T17:42:00Z
+    agent_id: kb_target
+    version: 2
+    provider: penguin-go
+    model_id: deepseek-flash
+    thinking_level: max
+    summary_title: "SkillOpt final (State v2) — learned Skill kernelbench-optimization 2026.11.28.3"
+    summary: "Frozen final kb_target State with the SkillOpt-learned kernelbench-optimization Skill
+      (v2026.11.28.3, accepted at Step 1 with 74.55 on the training selection case) on the held-out
+      Test case, R=1. The kernel compiled, passed correctness and reached 10.10x over eager; the
+      normalized reward saturates at 8x, so the score is 100.00 as well."
+    score: 100.00
+    cost: 0.014694
+    duration_ms: 389389
+    cases:
+      - case: CASE-005-level1-040-layernorm
+        score: 100.00
+        cost: 0.014694
+        duration_ms: 389389
+        runs:
+          - score: 100.00
+            cost: 0.014694
+            duration_ms: 389389
+            session_id: "harbor:level1-040-layernorm__2qSfiSX"

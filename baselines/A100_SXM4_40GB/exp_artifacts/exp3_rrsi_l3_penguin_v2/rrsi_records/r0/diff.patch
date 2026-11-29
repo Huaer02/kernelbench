@@ -1,0 +1,43 @@
+--- a/skills/rrsi-harness/SKILL.md
++++ b/skills/rrsi-harness/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: rrsi-harness
+ description: Harness of this Agent - read it in full before your first substantive action on a task.
+-version: 2026.11.27.1
++version: 2026.11.27.2
+ ---
+ 
+ # Harness
+@@ -23,7 +23,14 @@
+ 
+ 1. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency.
+ 2. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).
+-3. Verify compilation and numerical correctness with `kb-eval compile` and `kb-eval check`, then benchmark with `kb-eval bench`.
++3. Establish a measured baseline: run `kb-eval compile`, `kb-eval check`, and `kb-eval bench` on the working implementation, and record the measured latency together with a copy of the exact file contents as the incumbent-best snapshot. Do not start optimizing before this baseline exists.
++4. Optimize in measurement-gated increments, one change at a time:
++   - apply a single self-contained change (re-read the file after the change rather than chaining blind replacements),
++   - immediately run `kb-eval compile`, `kb-eval check`, and `kb-eval bench`,
++   - keep the change only if correctness passes and measured latency improves by at least `min_relative_improvement` from `config.yaml`; otherwise restore the incumbent-best snapshot and try a different change.
++   Never stack a second speculative change on top of an unmeasured one, and never continue editing after a change that has not been measured.
++5. Stop tuning when either the no-gain limit `max_no_gain_iterations` is reached in a row, or the remaining steps fall to the finalization reserve `reserve_fraction_for_finalize` of `max_steps`. At that point restore the incumbent-best snapshot and stop optimizing.
++6. Finalize inside the reserve: confirm `/workspace/model_new.py` holds the best snapshot, confirm `kb-eval check` passes on it, record the final measured speedup, and leave the file in that state.
+ 
+ ## Delegation
+ 
+@@ -31,4 +38,4 @@
+ 
+ ## Output
+ 
+-Produce `/workspace/model_new.py` with `class ModelNew(nn.Module)` and verify it passes `kb-eval check` before finishing.
++Produce `/workspace/model_new.py` with `class ModelNew(nn.Module)` holding the best measured variant, and verify it passes `kb-eval check` before finishing.
+--- a/skills/rrsi-harness/config.yaml
++++ b/skills/rrsi-harness/config.yaml
+@@ -1,4 +1,7 @@
+ # Numbers the harness runs by. Edit here, never in the procedure text.
+ max_steps: 40
+ retry_limit: 2
++reserve_fraction_for_finalize: 0.2
++min_relative_improvement: 0.02
++max_no_gain_iterations: 2
+ context_budget_note: keep the task statement and the current plan; drop resolved exploration

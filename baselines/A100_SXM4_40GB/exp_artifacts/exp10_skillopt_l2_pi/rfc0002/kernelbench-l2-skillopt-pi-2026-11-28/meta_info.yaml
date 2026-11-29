@@ -1,0 +1,21 @@
+experiment_id: kernelbench-l2-skillopt-pi-2026-11-28
+status: draft
+submit_time: '2026-11-28T15:08:21Z'
+harness_name: Pi Coding Agent
+harness_version: 0.1.0
+harness_setting:
+  max_turns: 14
+  run_timeout: 15m
+  regime: inplace_self_evolve
+  split_mode: manual_tasks
+model_name: deepseek-flash
+model_provider: penguin-go
+thinking_level: max
+algorithm: skillopt-rsi-toolkit
+training_data:
+- penguinharness-benchmark-kernelbench-level2-rep-train
+test_data:
+- penguinharness-benchmark-kernelbench-level2-rep-train
+author:
+  name: Prism-Shadow
+  homepage: https://github.com/Prism-Shadow

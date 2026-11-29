@@ -1,0 +1,55 @@
+{
+  "failure_reflection": "Both failed trajectories reached max_turns with no /workspace/model_new.py, so the verifier had no candidate to compile, check, or benchmark. The agents spent most turns inspecting kb-eval internals, reading installed harness source, and building scratchpad tuning scripts. When those scripts broke or OOMed, they rewrote the scripts instead of producing and gating a candidate file. The missing behaviors are: early candidate creation, capped environment introspection, turn-budget checkpoints, and restricting tuning to simple post-correctness sweeps.",
+  "success_reflection": "No successful trajectories were provided, so no success-specific edit is supported. Preserve the existing ordering: inspect, implement one correct kernel, gate with compile/check, tune within a bounded budget, then finalize. The proposed edits only add missing early-deliverable and turn-budget discipline.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Produce a candidate before optimizing",
+      "location": "## 2. Implement one correct kernel first",
+      "old_text": "",
+      "rule_markdown": "**Produce a candidate before optimizing.** After `kb-eval info` and reading `/workspace/model.py`, write the simplest correct `/workspace/model_new.py` and run `kb-eval compile` / `check` on it before building any separate tuning harness or experiment script. From then on, edit that file in place so a valid candidate always exists.",
+      "rationale": "Both failures never created the required candidate file. A valid `/workspace/model_new.py` must exist before any scratchpad experimentation so compile/check/bench can operate on it and the verifier always finds it.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    },
+    {
+      "op": "add",
+      "title": "Keep turn-budget checkpoints",
+      "location": "## 3. Gate, then measure",
+      "old_text": "",
+      "rule_markdown": "**Keep turn-budget checkpoints.** Track requests against the available turn budget. At about the first third of the budget, `/workspace/model_new.py` must exist and have had at least one `kb-eval compile` attempt; if not, stop exploration and write the simplest correct implementation. Reserve the final turns for `kb-eval check`, `kb-eval bench`, and finalizing rather than starting new experiments.",
+      "rationale": "Both failures consumed the full turn budget on exploration and scratch scripts. Explicit checkpoints force a valid candidate early and reserve end-of-run turns for gating and finalization.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    },
+    {
+      "op": "add",
+      "title": "Use the CLI as documented; do not reverse-engineer the harness",
+      "location": "## 1. Inspect before writing code",
+      "old_text": "",
+      "rule_markdown": "**Use the CLI as documented; do not reverse-engineer the harness.** Limit environment inspection to `kb-eval info`, `kb-eval --help`, reading `/workspace/model.py`, and at most one targeted command-behavior probe. Do not spend turns reading installed harness/scoring source under `/opt` or inspecting private checker internals; those turns are better spent producing and gating a candidate.",
+      "rationale": "The failed trajectories spent many turns reading `kb_eval_cli.py`, timing code, and static-checker internals. The documented CLI surface is sufficient to compile, check, and benchmark a candidate.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    },
+    {
+      "op": "add",
+      "title": "Tune only after correctness, with simple sweeps",
+      "location": "## 4. Bounded tuning",
+      "old_text": "",
+      "rule_markdown": "**Tune only after correctness, with simple sweeps.** Run a bounded sweep only after `kb-eval check` passes on `/workspace/model_new.py`. Prefer a small number of explicit variants over large macro-generated or templated harnesses; if a sweep script fails to compile or OOMs, fix it at most once, then fall back to the simplest correct kernel and finalize. Release intermediate tensors and avoid holding multiple full-size candidate/reference outputs at once.",
+      "rationale": "One failure broke a large macro-generated tuning script and rewrote it until max_turns; the other hit CUDA OOM in a scratch experiment before any candidate existed. Tuning must be gated by correctness and kept simple and memory-safe.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    }
+  ],
+  "updated_meta_guidance": "Prefer a valid candidate over deep environment understanding. Cap CLI-source exploration, checkpoint progress against the turn budget, gate with compile/check before any tuning, and keep sweeps simple and memory-safe."
+}

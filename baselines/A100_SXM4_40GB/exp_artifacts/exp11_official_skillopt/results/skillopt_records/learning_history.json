@@ -1,0 +1,221 @@
+{
+  "curve_kind": "benchmark_score",
+  "steps": [
+    {
+      "step": 0,
+      "native_stage": "initial_skill_evaluation",
+      "curve_kind": "benchmark_score",
+      "measurement_role": "selection",
+      "skill_version": "v0",
+      "task_ids": [
+        "level1-026-gelu"
+      ],
+      "scores": [
+        0.0
+      ],
+      "mean_score_100": 0.0,
+      "accepted": true,
+      "retained_version": "v0",
+      "method_state": {
+        "stage": "initialization",
+        "edit_budget_L_t": null,
+        "n_edits_applied": 0,
+        "selection_source": "train_all",
+        "selection_tasks": [
+          "level1-026-gelu"
+        ]
+      },
+      "cost_usd": 0.02041,
+      "duration_ms": 250310,
+      "tokens": {
+        "cached_input": 382464,
+        "uncached_input": 31612,
+        "output": 25902,
+        "total_input": 414076,
+        "total": 439978
+      },
+      "trials": [
+        {
+          "trial_id": "level1-026-gelu__Yr6Pd9c",
+          "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s0b-init-level1-026-gelu/level1-026-gelu__Yr6Pd9c",
+          "score_100": 0.0,
+          "compiled": false,
+          "correctness": false,
+          "speedup_eager": null,
+          "agent_status": "max_turns",
+          "requests": 15,
+          "cost_usd": 0.02041,
+          "duration_ms": 250310,
+          "session_id": "harbor:level1-026-gelu__Yr6Pd9c",
+          "reader": "prompt_template_path"
+        }
+      ],
+      "notes": "Draft Skill measured on the fixed selection set; accepted as the first checkpoint."
+    },
+    {
+      "step": 1,
+      "native_stage": "rollout_reflection_selection",
+      "curve_kind": "benchmark_score",
+      "measurement_role": "rollout",
+      "skill_version": "v0",
+      "task_ids": [
+        "level1-026-gelu"
+      ],
+      "scores": [
+        0.0
+      ],
+      "mean_score_100": 0.0,
+      "accepted": null,
+      "retained_version": "v0",
+      "method_state": {
+        "edit_budget_L_t": 4,
+        "failure_count": 1,
+        "success_count": 0
+      },
+      "cost_usd": 0.01727,
+      "duration_ms": 480227,
+      "tokens": {
+        "cached_input": 354176,
+        "uncached_input": 20053,
+        "output": 23438,
+        "total_input": 374229,
+        "total": 397667
+      },
+      "trials": [
+        {
+          "trial_id": "level1-026-gelu__pR4P7yp",
+          "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1r-rollout-level1-026-gelu/level1-026-gelu__pR4P7yp",
+          "score_100": 0.0,
+          "compiled": false,
+          "correctness": false,
+          "speedup_eager": null,
+          "agent_status": "max_turns",
+          "requests": 15,
+          "cost_usd": 0.01727,
+          "duration_ms": 480227,
+          "session_id": "harbor:level1-026-gelu__pR4P7yp",
+          "reader": "prompt_template_path"
+        }
+      ],
+      "notes": "Fresh rollout batch with the frozen working Skill; evidence for the reflection."
+    },
+    {
+      "step": 1,
+      "native_stage": "candidate_selection_gate",
+      "curve_kind": "benchmark_score",
+      "measurement_role": "selection",
+      "skill_version": "v1",
+      "task_ids": [
+        "level1-026-gelu"
+      ],
+      "scores": [
+        0.0
+      ],
+      "mean_score_100": 0.0,
+      "accepted": false,
+      "retained_version": "v0",
+      "method_state": {
+        "edit_budget_L_t": 4,
+        "n_edits_applied": 4,
+        "reason": "tie 0.00 vs 0.00 -> no strict improvement",
+        "confound": "reader instruction not delivered by the adapter, so the candidate body was never opened"
+      },
+      "cost_usd": 0.015795,
+      "duration_ms": 305021,
+      "tokens": {
+        "cached_input": 361856,
+        "uncached_input": 25895,
+        "output": 19358,
+        "total_input": 387751,
+        "total": 407109
+      },
+      "trials": [
+        {
+          "trial_id": "level1-026-gelu__vvSAwqn",
+          "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1-cand-v1-level1-026-gelu/level1-026-gelu__vvSAwqn",
+          "score_100": 0.0,
+          "compiled": false,
+          "correctness": false,
+          "speedup_eager": null,
+          "agent_status": "max_turns",
+          "requests": 15,
+          "cost_usd": 0.015795,
+          "duration_ms": 305021,
+          "session_id": "harbor:level1-026-gelu__vvSAwqn",
+          "reader": "agents_md (not delivered)"
+        }
+      ],
+      "notes": "Rejected candidate attempt A (fast patches were not readable by the agent in this trial)."
+    },
+    {
+      "step": 1,
+      "native_stage": "candidate_selection_gate",
+      "curve_kind": "benchmark_score",
+      "measurement_role": "selection",
+      "skill_version": "v2",
+      "task_ids": [
+        "level1-026-gelu"
+      ],
+      "scores": [
+        74.55
+      ],
+      "mean_score_100": 74.55,
+      "accepted": true,
+      "retained_version": "v2",
+      "method_state": {
+        "edit_budget_L_t": 4,
+        "n_edits_applied": 4,
+        "n_proposed": 4,
+        "failure_count": 2,
+        "success_count": 0,
+        "gate": "74.55 > 0.00 (strict improvement)"
+      },
+      "cost_usd": 0.012745,
+      "duration_ms": 570141,
+      "tokens": {
+        "cached_input": 270976,
+        "uncached_input": 9698,
+        "output": 18524,
+        "total_input": 280674,
+        "total": 299198
+      },
+      "trials": [
+        {
+          "trial_id": "level1-026-gelu__Sjyei5b",
+          "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1r-cand-v2-level1-026-gelu/level1-026-gelu__Sjyei5b",
+          "score_100": 74.55,
+          "compiled": true,
+          "correctness": true,
+          "speedup_eager": 0.9752,
+          "agent_status": "max_turns",
+          "requests": 15,
+          "cost_usd": 0.012745,
+          "duration_ms": 570141,
+          "session_id": "harbor:level1-026-gelu__Sjyei5b",
+          "reader": "prompt_template_path"
+        }
+      ],
+      "notes": "Accepted candidate attempt B, re-reflected on reader-corrected rollouts."
+    }
+  ],
+  "superseded_measurements": {
+    "step_0_broken_reader": {
+      "trial_id": "level1-026-gelu__zrwo2Pn",
+      "score_100": 0.0,
+      "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s0-init-level1-026-gelu/level1-026-gelu__zrwo2Pn"
+    },
+    "step_1_rollout_broken_reader": {
+      "trial_id": "level1-026-gelu__myFNsF6",
+      "score_100": 0.0,
+      "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1-rollout-level1-026-gelu/level1-026-gelu__myFNsF6"
+    }
+  },
+  "rejected_candidates": [
+    {
+      "skill_version": "v1",
+      "score_100": 0.0,
+      "retained": "v0",
+      "trial_id": "level1-026-gelu__vvSAwqn"
+    }
+  ]
+}

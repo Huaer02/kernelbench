@@ -1,0 +1,41 @@
+[
+  {
+    "id": "issue-1",
+    "problem": "The Skill over-emphasizes writing a custom tensor-core/CUDA kernel, causing correct submissions that are much slower than eager/cuDNN instead of using the fastest correct implementation.",
+    "status": "open",
+    "attempted_fixes": [
+      {
+        "iteration": 1,
+        "fix": "Revised the Skill to prioritize the fastest correct implementation, require measuring a simple/vendor-backed baseline first, add an early custom-kernel decision gate, and make abandoning a losing custom design explicit.",
+        "accepted": true,
+        "outcome": "Accepted, but only partially effective: one convolution workload improved from about 0.34x to 0.54x eager speedup while remaining slower than eager; another regressed from about 0.41x to 0.32x. Both final kernels were still below baseline."
+      }
+    ]
+  },
+  {
+    "id": "issue-2",
+    "problem": "Agents can invest in custom-kernel optimization without first establishing whether a simple vendor-backed baseline is already faster, so the decision gate is missing or too weak.",
+    "status": "open",
+    "attempted_fixes": [
+      {
+        "iteration": 1,
+        "fix": "Added a baseline-first requirement and an early decision gate before committing to a custom kernel.",
+        "accepted": true,
+        "outcome": "Current evidence still shows custom kernels finalized below eager/cuDNN performance (about 14.9 ms vs 8.1 ms and 50.1 ms vs 16.2 ms), so the gate has not yet demonstrably changed final choices."
+      }
+    ]
+  },
+  {
+    "id": "issue-3",
+    "problem": "There is no enforced fallback or rollback to the best verified implementation when a hand-written kernel loses to the vendor baseline or regresses versus a prior schedule, allowing correct but slow kernels to be submitted.",
+    "status": "open",
+    "attempted_fixes": [
+      {
+        "iteration": 1,
+        "fix": "Revised the Skill to make abandoning a losing custom design and using a fallback an explicit part of the workflow.",
+        "accepted": true,
+        "outcome": "Not yet effective: both rollouts still ended with slower custom kernels, and one workload regressed from a previously verified 39.3 ms to 50.1 ms rather than rolling back to the better schedule."
+      }
+    ]
+  }
+]

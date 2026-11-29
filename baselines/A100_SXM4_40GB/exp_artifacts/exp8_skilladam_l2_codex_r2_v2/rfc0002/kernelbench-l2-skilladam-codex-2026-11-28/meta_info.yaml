@@ -1,0 +1,21 @@
+experiment_id: kernelbench-l2-skilladam-codex-2026-11-28
+status: draft
+submit_time: '2026-11-28T12:43:13Z'
+harness_name: OpenAI Codex CLI
+harness_version: 0.1.0
+harness_setting:
+  max_turns: 14
+  run_timeout: 12m
+  regime: split_train_test
+  split_mode: manual_tasks
+model_name: deepseek-flash
+model_provider: penguin-go
+thinking_level: max
+algorithm: skilladam-rsi-toolkit
+training_data:
+- penguinharness-benchmark-kernelbench-level2-train
+test_data:
+- penguinharness-benchmark-kernelbench-level2-test
+author:
+  name: Prism-Shadow
+  homepage: https://github.com/Prism-Shadow

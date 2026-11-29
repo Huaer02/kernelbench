@@ -1,0 +1,22 @@
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level2-train
+    task_id: level2-001-conv2d-relu-biasadd
+  time: '2026-11-28T12:43:13Z'
+  score: 58.09
+  cost: 0.0
+  duration_ms: 700440.0
+  n_input_tokens: 1380529
+  n_cache_tokens: 1354496
+  n_output_tokens: 35215
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level2-train
+    task_id: level2-004-conv2d-mish-mish
+  time: '2026-11-28T12:43:13Z'
+  score: 0.0
+  cost: 0.0
+  duration_ms: 755770.0
+  n_input_tokens: 1621869
+  n_cache_tokens: 1609600
+  n_output_tokens: 54707
+  error_reason: Verifier process terminated abnormally (exit_code=139, likely CUDA/C++
+    extension segfault or OOM)

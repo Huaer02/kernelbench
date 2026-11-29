@@ -1,0 +1,55 @@
+{
+  "failure_reflection": "Both failed trials ended at max turns with no `/workspace/model_new.py`, so the primary failure is procedural: the agent never produced the scored deliverable. Instead, it spent most turns reverse-engineering the CLI/static checker/timing internals and building scratchpad sweep harnesses. One trial also spent the final turn fixing a sweep-script compile/dispatch error rather than finalizing a gated candidate. The Skill already says to implement one correct kernel first and to tune within a bounded budget, but it does not enforce an early deliverable checkpoint, black-box CLI use, or a hard stop for broken sweep tooling.",
+  "success_reflection": "No successful trajectories were supplied, so no positive technique can be credited from this round. Preserve the existing correct-first, gate-before-benchmark, and finalize-when-improvement-stops guidance; only add failure-driven procedural constraints.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Write the scored deliverable before tuning or tooling exploration",
+      "location": "## 2. Implement one correct kernel first",
+      "old_text": "",
+      "rule_markdown": "- **Deliverable first.** Immediately after `kb-eval info` and reading `/workspace/model.py`, write a minimal correct `ModelNew` to `/workspace/model_new.py` before any sweep, profiler harness, or source-code exploration. A missing or non-importable candidate file scores zero regardless of later measurements.",
+      "rationale": "Both failed trials never created `/workspace/model_new.py`; they spent their turn budget on environment inspection and scratchpad experiments. An explicit early-file checkpoint directly prevents the observed zero-score failure mode.",
+      "support": [
+        "level1-026-gelu__pR4P7yp",
+        "level1-026-gelu__Yr6Pd9c"
+      ]
+    },
+    {
+      "op": "add",
+      "title": "Use the evaluation CLI as a documented black box",
+      "location": "## 1. Inspect before writing code",
+      "old_text": "",
+      "rule_markdown": "- Use the documented CLI commands (`kb-eval info/compile/check/bench`) as a black box. Do not spend turns reading or reverse-engineering `/usr/local/bin/kb-eval`, the static checker, timing internals, or installed framework source; inspect internals only when a documented command fails in a way you cannot resolve from its output.",
+      "rationale": "Both failed trials consumed multiple early turns reading the CLI, static checker, timing code, and evaluation source before writing any candidate. Capping that exploration preserves turns for implementation, gating, and finalization.",
+      "support": [
+        "level1-026-gelu__pR4P7yp",
+        "level1-026-gelu__Yr6Pd9c"
+      ]
+    },
+    {
+      "op": "replace",
+      "title": "Cap the sweep and stop debugging the sweep harness",
+      "location": "## 4. Bounded tuning",
+      "old_text": "- Make at most one bounded sweep over block size, vector width, launch shape and unroll\n  factor, measured with CUDA events in a single script; select by median latency.",
+      "rule_markdown": "- Make at most one small bounded sweep (a handful of variants, not a general autotuner)\n  over block size, vector width, launch shape and unroll factor, measured with CUDA events\n  in a single script; select by median latency. If the sweep script fails to compile, fix it\n  at most once; otherwise stop sweeping and finalize the best gated candidate.",
+      "rationale": "The failed trials built increasingly complex scratchpad sweep harnesses and one ended while still fixing a malformed dispatch macro. The original one-sweep rule needs an explicit escape hatch that prevents harness debugging from consuming the run.",
+      "support": [
+        "level1-026-gelu__pR4P7yp",
+        "level1-026-gelu__Yr6Pd9c"
+      ]
+    },
+    {
+      "op": "add",
+      "title": "Reserve the final turns for a gated deliverable",
+      "location": "## 3. Gate, then measure",
+      "old_text": "",
+      "rule_markdown": "- Reserve the last two turns of the turn budget for a final `kb-eval compile`,\n  `kb-eval check` and `kb-eval bench` on `/workspace/model_new.py`, and leave that file\n  importable and correct. If the candidate is not yet gated when the checkpoint arrives,\n  stop exploring and make it pass `check` before any further tuning.",
+      "rationale": "Both failed trials hit max turns without ever running compile/check/bench on the deliverable. A turn-budget checkpoint converts the final turns into a stopping check and preserves the best valid candidate.",
+      "support": [
+        "level1-026-gelu__pR4P7yp",
+        "level1-026-gelu__Yr6Pd9c"
+      ]
+    }
+  ],
+  "updated_meta_guidance": "For the next fast step, keep the candidate valid before deepening understanding: after `kb-eval info` and reading the reference model, write `/workspace/model_new.py` immediately, then inspect only what blocks compile/check. Treat the evaluation CLI as a black box and cap source exploration. Reserve the last two turns for final compile/check/bench and leave the file importable. Tune with one small sweep measured against the gated candidate; if the sweep harness itself needs more than one fix, stop and finalize."
+}

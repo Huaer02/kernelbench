@@ -1,0 +1,31 @@
+{
+  "t": 1,
+  "b_t": 2,
+  "sigma_t": 1,
+  "T_t": [
+    "config",
+    "skill"
+  ],
+  "U_t": [
+    "prompt",
+    "control_flow",
+    "output_plumbing",
+    "context_mgmt",
+    "client_tool",
+    "memory",
+    "subagent"
+  ],
+  "B_t": [
+    {
+      "component": "config",
+      "recent_best_gain": -0.078978,
+      "accepted_edits_in_incumbent": []
+    },
+    {
+      "component": "skill",
+      "recent_best_gain": -0.078978,
+      "accepted_edits_in_incumbent": []
+    }
+  ],
+  "E_t": "STALL: the incumbent has not moved by more than the noise band over the last rounds. 1 candidate slot this round is RESERVED for exploratory edits on components never exercised: ['prompt', 'control_flow', 'output_plumbing', 'context_mgmt', 'client_tool', 'memory', 'subagent']."
+}

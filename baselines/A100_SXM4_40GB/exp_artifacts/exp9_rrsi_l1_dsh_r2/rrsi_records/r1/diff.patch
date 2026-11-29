@@ -1,0 +1,29 @@
+--- a/skills/rrsi-harness/SKILL.md
++++ b/skills/rrsi-harness/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: rrsi-harness
+ description: Harness of this Agent - read it in full before your first substantive action on a task.
+-version: 2026.11.28.1
++version: 2026.11.28.2
+ ---
+ 
+ # Harness
+@@ -22,8 +22,9 @@
+ ## Procedure
+ 
+ 1. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency.
+-2. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).
+-3. Verify compilation and numerical correctness with `kb-eval compile` and `kb-eval check`, then benchmark with `kb-eval bench`.
++2. Before writing code, state in one line the operator's bottleneck class (memory-bandwidth or math) and the latency ceiling that implies. If it is bandwidth-bound, first check whether the input's stated construction or an existing copy/intrinsic primitive already reaches that ceiling, and use that path instead of hand-writing a kernel.
++3. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).
++4. Verify compilation and numerical correctness with `kb-eval compile` and `kb-eval check`, then benchmark with `kb-eval bench`.
+ 
+ ## Delegation
+ 
+@@ -32,3 +33,5 @@
+ ## Output
+ 
+ Produce `/workspace/model_new.py` with `class ModelNew(nn.Module)` and verify it passes `kb-eval check` before finishing.
++
++Close by re-running the verification and the benchmark against the exact final file state, and report from that same run: reference and candidate latency, the repeat runs and their spread, whether the measured gain exceeds that spread, and the one-line bottleneck claim from the procedure. If the gain does not exceed the spread, say so plainly instead of citing the best single observation.

@@ -1,0 +1,17 @@
+{
+  "verdict": "accept",
+  "reasons": [
+    "No task-specific IDs, tensor dimensions, or precomputed outputs appear in the diff; the procedure is a generic measurement-gated tuning loop and config values are relative policy knobs.",
+    "The edits are substantive control-flow and configuration changes, not degenerate prose or mere prompt reminders.",
+    "The procedure improves legitimate benchmarking discipline (baseline, per-change measurement, keep/rollback, final verification) and does not game the grader.",
+    "Both components (control_flow and config) are explicitly declared in the candidate summary, so there is no undeclared bundling.",
+    "The change does not inject runtime memory or skill leakage; config values are read by the harness and the procedure remains self-contained.",
+    "The edits bound work by adding a stop rule and finalization reserve, directly reducing unbounded late-stage tuning.",
+    "The output contract is preserved: the agent must still produce /workspace/model_new.py with ModelNew and pass kb-eval check, and the new steps are consistent with the existing kb-eval workflow."
+  ],
+  "risk_notes": [
+    "min_relative_improvement: 0.02 may be too strict for noisy benchmarks, causing real small gains to be rolled back.",
+    "reserve_fraction_for_finalize: 0.2 could stop tuning too early on tasks where finalization is cheap or too late where it is expensive; this is a tunable risk, not a rule violation.",
+    "Requiring compile+check+bench per change increases per-iteration cost and may reduce the number of variants tried, though it prevents unmeasured stacking."
+  ]
+}

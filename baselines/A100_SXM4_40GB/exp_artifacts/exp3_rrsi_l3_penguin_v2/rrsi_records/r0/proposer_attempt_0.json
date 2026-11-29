@@ -1,0 +1,44 @@
+{
+  "action": "done",
+  "summary": "Attribution points to late-stage, unmeasured micro-tuning burning the turn budget after a correct fast kernel already existed. Two independent edits: (C1, control_flow) rewrite the harness procedure as a measurement-gated tuning loop with a checkpointed incumbent-best snapshot, immediate keep/rollback per change, and an explicit stop rule that reserves the tail of the budget for verification; (C2, config) add the generic budget knobs that rule reads (finalization reserve fraction, minimum relative improvement, no-gain iteration limit) so the procedure carries no magic constants.",
+  "edits": [
+    {
+      "id": "C1",
+      "component": "control_flow",
+      "hypothesis": "The incumbent procedure has no gate between 'edit the kernel' and 'edit it again', so a single correct fast implementation can be followed by an unbounded chain of speculative source rewrites with no measurement in between, exhausting the turn budget before a checkpoint. Requiring one measured change at a time against a saved incumbent-best snapshot, with keep/rollback on measured improvement, converts the tuning loop into a bounded, monotone process that cannot lose a working fast path.",
+      "targets_mode": "Procedure section of the harness Skill; applies to every task that iterates on an implementation, not to any specific kernel or operator.",
+      "why_not_lower_lever": "A config tweak alone (e.g. lowering max_steps) would only truncate work earlier, not change the sequencing that put unmeasured edits ahead of benchmarking; the failure is ordering and checkpointing of actions, which is control flow, not a number.",
+      "trigger_condition": "After the first implementation compiles and passes the correctness check and a baseline measurement exists; then on every subsequent optimization change until a stop condition fires.",
+      "predicted_affected": [
+        "turn-budget exhaustion during late-stage tuning",
+        "over-optimization past a correct fast path",
+        "insufficient experiment triage / unmeasured variants",
+        "loss of a known-good implementation after a bad rewrite",
+        "final correctness and benchmark verification completed before budget ends"
+      ],
+      "retroactive_check": "Replay the recorded MLP trace: after the first fast, correct kernel is benchmarked, the new rule would have required the shared-memory padding variant to be compiled, checked and benchmarked immediately, and rolled back on no gain, leaving turns for a clean finalization instead of aborting mid-rewrite.",
+      "regression_risk": "Each change now costs a compile+check+bench cycle, which is slower per change; on tasks where measurement is expensive this could reduce the number of variants tried. Mitigated by the no-gain limit and by allowing the stop rule to restore the best snapshot at any time.",
+      "targets": "skills/rrsi-harness/SKILL.md#Procedure"
+    },
+    {
+      "id": "C2",
+      "component": "config",
+      "hypothesis": "The stop-and-reserve rule needs numeric policy that is tunable per run without editing procedure text; putting reserve fraction, minimum relative improvement and the no-gain iteration limit in config keeps the procedure free of magic constants and lets a run adapt the tuning aggressiveness without changing behavior in code.",
+      "targets_mode": "Configuration file read by the harness Skill; values are generic policy knobs, expressed relatively (fraction of budget, relative improvement, iteration count), not task-derived numbers.",
+      "why_not_lower_lever": "Embedding these numbers in the procedure text would hard-code a magic constant and make the stop rule untunable; a prompt-level reminder would not supply the values the gate compares against.",
+      "trigger_condition": "Read at the start of every task whenever the procedure evaluates a keep/rollback decision or checks whether to stop tuning and enter finalization.",
+      "predicted_affected": [
+        "deterministic stop point for optimization loops",
+        "guaranteed finalization window before budget exhaustion",
+        "consistent keep/rollback decisions across tasks"
+      ],
+      "retroactive_check": "With a finalization reserve of a fraction of max_steps, the recorded MLP run would have hit the reserve boundary while the padding variant was still unmeasured and been forced into restore-and-verify, producing a completed final report rather than a max-turns abort.",
+      "regression_risk": "If the reserve fraction is set too high the agent may stop tuning too early and leave performance on the table; if the improvement threshold is too strict, real small gains get rolled back. Both are single-value adjustments in config and do not affect correctness.",
+      "targets": "skills/rrsi-harness/config.yaml"
+    }
+  ],
+  "updated_files": {
+    "skills/rrsi-harness/SKILL.md": "---\nname: rrsi-harness\ndescription: Harness of this Agent - read it in full before your first substantive action on a task.\nversion: 2026.11.27.2\n---\n\n# Harness\n\nThis Skill is the harness this Agent runs by: the procedure it follows, what it keeps in context,\nwhat it writes, when it delegates, and which tools, nested Skills and state files it uses. Read it\nin full before your first substantive action on a task and follow it.\n\nRead `config.yaml` for procedure settings, `tools/tools.yaml` for registered helpers, and\n`state/notes.yaml` for generic notes. These are instructions for this Skill, not automatic engine\nconfiguration. A new executable helper or nested Skill must be called from the procedure that\nuses it.\n\n## Context\n\nRead the task's own statement first, and nothing about how the task is graded.\n\n## Procedure\n\n1. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency.\n2. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).\n3. Establish a measured baseline: run `kb-eval compile`, `kb-eval check`, and `kb-eval bench` on the working implementation, and record the measured latency together with a copy of the exact file contents as the incumbent-best snapshot. Do not start optimizing before this baseline exists.\n4. Optimize in measurement-gated increments, one change at a time:\n   - apply a single self-contained change (re-read the file after the change rather than chaining blind replacements),\n   - immediately run `kb-eval compile`, `kb-eval check`, and `kb-eval bench`,\n   - keep the change only if correctness passes and measured latency improves by at least `min_relative_improvement` from `config.yaml`; otherwise restore the incumbent-best snapshot and try a different change.\n   Never stack a second speculative change on top of an unmeasured one, and never continue editing after a change that has not been measured.\n5. Stop tuning when either the no-gain limit `max_no_gain_iterations` is reached in a row, or the remaining steps fall to the finalization reserve `reserve_fraction_for_finalize` of `max_steps`. At that point restore the incumbent-best snapshot and stop optimizing.\n6. Finalize inside the reserve: confirm `/workspace/model_new.py` holds the best snapshot, confirm `kb-eval check` passes on it, record the final measured speedup, and leave the file in that state.\n\n## Delegation\n\nDo the work yourself unless the task is large enough that a subagent saves more than it costs.\n\n## Output\n\nProduce `/workspace/model_new.py` with `class ModelNew(nn.Module)` holding the best measured variant, and verify it passes `kb-eval check` before finishing.\n",
+    "skills/rrsi-harness/config.yaml": "# Numbers the harness runs by. Edit here, never in the procedure text.\nmax_steps: 40\nretry_limit: 2\nreserve_fraction_for_finalize: 0.2\nmin_relative_improvement: 0.02\nmax_no_gain_iterations: 2\ncontext_budget_note: keep the task statement and the current plan; drop resolved exploration\n"
+  }
+}

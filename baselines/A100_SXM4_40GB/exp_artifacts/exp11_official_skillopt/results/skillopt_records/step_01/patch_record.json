@@ -1,0 +1,37 @@
+{
+  "step": 1,
+  "cosine_edit_budget_L_t": 4,
+  "n_proposed": 4,
+  "n_applied": 4,
+  "applied": [
+    {
+      "op": "add",
+      "title": "Produce a candidate before optimizing",
+      "location": "## 2. Implement one correct kernel first",
+      "rationale": "Both failures never created the required candidate file. A valid `/workspace/model_new.py` must exist before any scratchpad experimentation so compile/check/bench can operate on it and the verifier always finds it."
+    },
+    {
+      "op": "add",
+      "title": "Keep turn-budget checkpoints",
+      "location": "## 3. Gate, then measure",
+      "rationale": "Both failures consumed the full turn budget on exploration and scratch scripts. Explicit checkpoints force a valid candidate early and reserve end-of-run turns for gating and finalization."
+    },
+    {
+      "op": "add",
+      "title": "Use the CLI as documented; do not reverse-engineer the harness",
+      "location": "## 1. Inspect before writing code",
+      "rationale": "The failed trajectories spent many turns reading `kb_eval_cli.py`, timing code, and static-checker internals. The documented CLI surface is sufficient to compile, check, and benchmark a candidate."
+    },
+    {
+      "op": "add",
+      "title": "Tune only after correctness, with simple sweeps",
+      "location": "## 4. Bounded tuning",
+      "rationale": "One failure broke a large macro-generated tuning script and rewrote it until max_turns; the other hit CUDA OOM in a scratch experiment before any candidate existed. Tuning must be gated by correctness and kept simple and memory-safe."
+    }
+  ],
+  "skipped": [],
+  "slow_block_preserved": true,
+  "optimizer_usage": {
+    "reused_from": "skillopt_records/step_01/reflection_and_merge.json"
+  }
+}

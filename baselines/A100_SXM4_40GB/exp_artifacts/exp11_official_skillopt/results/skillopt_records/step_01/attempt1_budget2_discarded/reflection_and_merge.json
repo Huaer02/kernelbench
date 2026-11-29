@@ -1,0 +1,31 @@
+{
+  "failure_reflection": "Both failures are identical in shape: the budget was consumed by harness archaeology (reading kb-eval, kernelbench static-checker/timing sources across requests 3-11) and then by building private tuning harnesses (macro-expanded CUDA codegen in one case, a 173-line experiment script that OOM'd the device in the other). Neither ever wrote /workspace/model_new.py, so the verifier reported 'Candidate file not found' and both scored 0 despite the operator being a trivially memory-bound activation. Root causes: (a) no turn-budget policy or milestone forcing a written, check-passing candidate file early; (b) inspection instructions were unbounded and did not forbid reading grader internals; (c) tuning was framed as 'build a sweep script with CUDA events' rather than 'edit the candidate and re-run kb-eval compile/check/bench', which invited fragile generated code and extra full-size GPU allocations.",
+  "success_reflection": "No successful trajectories were supplied, so no positive behavior can be reinforced from evidence; the only safe assumption is that the existing sections on single-pass vectorized elementwise kernels and gating with kb-eval check are directionally correct and should be preserved, with ordering tightened so the gate happens before any experimentation.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Time-boxed inspection and an early, always-present candidate file",
+      "location": "## 1. Inspect before writing code",
+      "old_text": "",
+      "rule_markdown": "- Time-box inspection: `kb-eval info` plus reading `/workspace/model.py` is enough to\n  classify the operator. Do not spend turns reading harness/grader sources (`kb-eval`, the\n  `kernelbench` package, the static checker, timing utilities) \u2014 they describe the scoring\n  machinery, not the operator.\n- Write `/workspace/model_new.py` as soon as the input shapes, dtypes and math are known,\n  then run `kb-eval compile` and `kb-eval check` on it. A missing or unverified candidate\n  file scores zero regardless of how much was learned; never end a turn sequence without a\n  written, importable `model_new.py` in the workspace.\n- Milestone: the candidate must exist and pass `kb-eval check` before any tuning work, and\n  well before the turn budget runs out. If it does not pass yet, stop exploring and ship the\n  simplest correct kernel (single-pass vectorized elementwise, or one block per row) first.\n- Measure with `kb-eval bench` against `/workspace/model_new.py`. Build a private sweep\n  script only after a passing check, keep it to one file runnable in a single call, and reuse\n  the model's own inputs instead of allocating extra reference-sized GPU tensors \u2014 large\n  operators can exhaust device memory.",
+      "rationale": "Directly addresses the observed zero-score mode: the budget was spent on grader internals and on experiments before any candidate file existed. A milestone plus an explicit prohibition on harness-source spelunking converts the available turns into a checked artifact, and routing measurement through `kb-eval bench` avoids the scratch-script OOM and wasted allocation.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    },
+    {
+      "op": "replace",
+      "title": "Sweep by editing the candidate, not by generated kernel source",
+      "location": "## 4. Bounded tuning",
+      "old_text": "- Make at most one bounded sweep over block size, vector width, launch shape and unroll\n  factor, measured with CUDA events in a single script; select by median latency.",
+      "rule_markdown": "- Make at most one bounded sweep over block size, vector width, launch shape and unroll\n  factor, driven by a plain Python loop over explicit parameter tuples; either edit the\n  candidate and re-run `kb-eval compile` / `kb-eval bench` per point, or dispatch variants\n  from one small script. Do not synthesize kernel source with nested preprocessor macros or\n  generated code strings \u2014 silent expansion breakage burns turns; use explicit template\n  arguments or a hand-written dispatch table. Select by median latency.\n- Keep every sweep iteration end-to-end runnable: if a sweep script fails to build or run,\n  repair it at most once, then abandon it and continue tuning against the last passing\n  `model_new.py`.",
+      "rationale": "One trial lost turns to a macro-expanded codegen template that broke, then to rewriting the tuner; the other lost turns to an oversized private harness. Bounding the mechanism (explicit tuples, edit-and-bench) and capping repair attempts keeps tuning subordinate to the always-valid candidate file, and generalizes across operators.",
+      "support": [
+        "level1-026-gelu__myFNsF6",
+        "level1-026-gelu__zrwo2Pn"
+      ]
+    }
+  ],
+  "updated_meta_guidance": "Priority for the next step: make the first rule enforceable by ordering \u2014 inspection is capped at reading the operator file plus `kb-eval info`, and the agent must write and gate `/workspace/model_new.py` before any experimentation. Reinforcement of performance technique is not supported by the current buffer (no successes); if later steps contain passing trials, prefer edits that strengthen the vectorized single-pass elementwise / block-per-row recipes and the stopping check under Section 4 rather than adding new tuning machinery."
+}

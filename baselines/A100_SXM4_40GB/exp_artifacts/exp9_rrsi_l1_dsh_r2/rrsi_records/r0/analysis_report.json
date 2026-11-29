@@ -1,0 +1,34 @@
+{
+  "failure_modes": [
+    "1. GELU kernel underperformed: custom float4 erf-based GELU reached 9.26 ms vs 9.45 ms eager, only 1.02x speedup and score 75.37, so the kernel did not materially beat the vendor/eager path on a compute-heavy activation.",
+    "2. Late static-check failure: GELU implementation was invalidated by banned tokens in docstrings/comments ('torch.nn.functional.gelu', 'pass' inside 'single-pass', and an 'nn compute layer' trigger), requiring a cleanup turn before compile/static_check_valid passed.",
+    "3. Launch-parameter tuning inside measurement noise: ReLU swept block 512/1024 x mult 16/32/64 and all configs were 4.85-4.92 ms / about 89.1-89.5 score; selecting 1024/64 risks overfitting benchmark noise, and the final bench (4.85 ms / 89.45) differed from the recorded best (4.48 ms / 90.97).",
+    "4. Turn budget spent on low-yield sweeps and compliance cleanup rather than higher-impact optimization: both simple activation tasks consumed 14 turns, with GELU losing a late turn to static-check sanitation and ReLU spending turns on marginal launch-config deltas."
+  ],
+  "capability_gaps": [
+    "Static-checker source hygiene: know that raw source text, including comments and docstrings, can trigger banned-token checks; avoid terms like 'torch.nn.functional', 'pass', and ambiguous 'nn.' patterns, and run compile/static checks early.",
+    "Performance modeling for activation kernels: distinguish memory-bandwidth-bound ops from transcendental/compute-bound ops, use roofline reasoning, and choose optimizations such as occupancy tuning, ILP, vector width, fast-math/approx math under tolerance, or alternative GELU formulations.",
+    "Experiment design under noise: repeat benchmarks, use medians/confidence intervals, define a minimum meaningful delta, and avoid selecting configs whose differences are within run-to-run variance.",
+    "CUDA kernel optimization depth: improve beyond basic float4 coalescing for erf/GELU, including register pressure, instruction mix, occupancy, grid sizing, and whether exact erf is required or an allowed approximation can be used.",
+    "Constraint extraction: identify correctness tolerance, static-check rules, and benchmark methodology before finalizing implementation; validate final file against all constraints after every edit.",
+    "Turn/time management: prioritize correctness and static compliance first, then high-impact performance work, then final verification; avoid over-investing in low-yield parameter sweeps."
+  ],
+  "success_habits": [
+    "Always verify correctness after final edits, including multiple seeds and max_abs_diff where available; keep this habit.",
+    "Use contiguous input handling and vectorized coalesced loads/stores such as float4 for streaming activation kernels.",
+    "Follow a compile -> check -> bench loop and confirm static_check_valid before final submission.",
+    "Preserve exact reference math when required, as with erf-based GELU, and do not trade correctness for speed without evidence that approximation is allowed.",
+    "Use environment-variable tuning during exploration, then hardcode the final chosen parameters and clean temporary tuning/debug files.",
+    "Keep the final implementation self-contained and reproducible, with final benchmark and correctness evidence captured after the last code change."
+  ],
+  "digests": [
+    {
+      "task": "level1-019-relu",
+      "digest": "14 turns, 622 s, 193547 input tokens / 19633 output tokens. Custom CUDA ReLU compiled and passed correctness with max_abs_diff 0.0 across seeds 42-44. Recorded result: kernel 4.48 ms vs eager 9.47 ms, 2.1138x speedup, score 90.97. Trajectory shows env-var sweep over block=512/1024 and mult=16/32/64, all within noise at 4.85-4.92 ms / 89.1-89.5 score; final hardcoded block=1024, mult=64 and re-benchmarked at 4.85 ms / 1.9856x / 89.45. Strong correctness and near-2x speedup, but tuning gains were marginal and benchmark variance is visible."
+    },
+    {
+      "task": "level1-026-gelu",
+      "digest": "14 turns, 447 s, 148813 input tokens / 13907 output tokens. Custom vectorized float4 erf-based GELU compiled and passed correctness, with exact-math intent. Recorded result: kernel 9.26 ms vs eager 9.45 ms, 1.0205x speedup, score 75.37. The static checker initially failed because source/docstring text contained banned or ambiguous tokens ('torch.nn.functional.gelu', 'pass' from 'single-pass', and an nn-layer trigger); sanitizing the docstring fixed static_check_valid. Performance was essentially parity with eager, indicating the custom kernel did not yield meaningful acceleration for GELU."
+    }
+  ]
+}

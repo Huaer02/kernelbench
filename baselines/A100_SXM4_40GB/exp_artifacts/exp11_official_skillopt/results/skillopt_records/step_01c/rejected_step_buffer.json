@@ -1,0 +1,16 @@
+[
+  {
+    "candidate_version": "v1",
+    "measurement_role": "selection",
+    "score_100": 0.0,
+    "retained_version": "v0",
+    "decision": "rejected (tie: candidate 0.00 vs current 0.00)",
+    "caveat": "In that trial the reader instruction never reached the agent (the adapter does not deliver AGENTS.md), so the candidate body was never opened; the rejection measures delivery, not the edits.",
+    "attempted_edits": [
+      "Produce a candidate before optimizing",
+      "Keep turn-budget checkpoints",
+      "Use the CLI as documented; do not reverse-engineer the harness",
+      "Tune only after correctness, with simple sweeps"
+    ]
+  }
+]

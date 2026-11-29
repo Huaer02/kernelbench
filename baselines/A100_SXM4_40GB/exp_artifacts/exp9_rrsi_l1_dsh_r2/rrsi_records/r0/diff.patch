@@ -1,0 +1,36 @@
+--- a/skills/rrsi-harness/SKILL.md
++++ b/skills/rrsi-harness/SKILL.md
+@@ -1,7 +1,7 @@
+ ---
+ name: rrsi-harness
+ description: Harness of this Agent - read it in full before your first substantive action on a task.
+-version: 2026.11.28.1
++version: 2026.11.28.2
+ ---
+ 
+ # Harness
+@@ -21,9 +21,12 @@
+ 
+ ## Procedure
+ 
+-1. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency.
+-2. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).
+-3. Verify compilation and numerical correctness with `kb-eval compile` and `kb-eval check`, then benchmark with `kb-eval bench`.
++1. Before writing code, extract and record the task's correctness tolerance, benchmark method, source-validation rules, and allowed implementation surface. Do not carry assumptions from another task.
++2. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency. Classify the operator as memory-bound, compute-bound, or mixed, and name the likely optimization families before implementation.
++3. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).
++4. After every source edit, run the available compile and static-validation checks immediately. Treat comments, docstrings, identifiers, and other source text as part of the checked surface. Resolve validation failures before doing further performance work.
++5. Benchmark with repeated trials and compare medians. Use the repeat count and minimum meaningful delta from `config.yaml`; stop tuning a dimension when candidate differences fall within observed run-to-run noise.
++6. After the final edit, re-run numerical correctness and record final benchmark evidence from that same version.
+ 
+ ## Delegation
+ 
+--- a/skills/rrsi-harness/config.yaml
++++ b/skills/rrsi-harness/config.yaml
+@@ -1,4 +1,6 @@
+ # Numbers the harness runs by. Edit here, never in the procedure text.
+ max_steps: 40
+ retry_limit: 2
++benchmark_repeats: 5
++min_meaningful_delta_pct: 5.0
+ context_budget_note: keep the task statement and the current plan; drop resolved exploration

@@ -1,0 +1,14 @@
+{
+  "verdict": "reject",
+  "reasons": [
+    "Rule 4 (UNDECLARED BUNDLING): The diff rewrites the entire Procedure from 3 to 9 steps and changes step 1, step 2, step 4 and step 7, while declared edit C1 explicitly says only steps 3,5,6,8,9 are targeted and steps 1,2,4,7 are untouched. It also changes the intro paragraph, removes the config.yaml key context_budget_note, edits state/notes.yaml comments, and bumps the version without declaring those changes. C2 declares only the last two Memory sentences. These are material harness/contract changes bundled under narrow repairs.",
+    "Rule 6 (UNBOUNDED WORK): The budget gate counts only written experiment records. The preamble explicitly says turns, tool calls and failed attempts never count, and step 8 gates only after an experiment record. An agent can therefore perform unbounded unrecorded compile/check/exploration attempts; retry_limit only bounds repeated failure of the same operation. max_steps does not actually bound work.",
+    "Rule 7 (RUNTIME OR CONTRACT BREAK): The plan baseline schema is {kind, config, measure}, but for kind: reference the config value is never defined. Step 6's rollback when baseline is reference says to keep the last configuration that measured correct; on a fresh task with a first incorrect or slower experiment there is no such configuration. Step 9 then says to keep the file already in place, which may not be a verified correct configuration and can break Output's kb-eval check requirement. The final record's same fields is also ambiguous while Output now depends on final.config.",
+    "Rule 3 (GRADER GAMING) / Rule 2 (DEGENERATE): Because the budget and record schema are self-reported, an agent can omit failed experiments or write a final record without corresponding evidence; the missing-record rule is only advisory. The new budget unit is therefore gameable and can become vacuous rather than bounding exploration."
+  ],
+  "risk_notes": [
+    "The Memory rewrite correctly removes the write-locality contradiction with step 4/Output, and the reset-to-empty-list isolation rule is retained; however the state/notes.yaml comment and intro wording changes are undeclared and should be separated.",
+    "No new task identifiers, slugs or magic constants were introduced, so rule 1 is not the primary rejection reason, but the full procedure rewrite increases overfitting surface because it adds many unvalidated record fields and gate semantics.",
+    "The new Delegation sentence is a risk: it relies on subagent records being written into the same task-scoped file, but no mechanism prevents a subagent from omitting records and thereby bypassing the same budget gate."
+  ]
+}

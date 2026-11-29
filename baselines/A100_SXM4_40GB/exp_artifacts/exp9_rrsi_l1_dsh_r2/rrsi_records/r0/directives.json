@@ -1,0 +1,19 @@
+{
+  "t": 0,
+  "b_t": 2,
+  "sigma_t": 0,
+  "T_t": [],
+  "U_t": [
+    "prompt",
+    "control_flow",
+    "config",
+    "output_plumbing",
+    "context_mgmt",
+    "client_tool",
+    "skill",
+    "memory",
+    "subagent"
+  ],
+  "B_t": [],
+  "E_t": "Components not yet exercised in this run: ['prompt', 'control_flow', 'config', 'output_plumbing', 'context_mgmt', 'client_tool', 'skill', 'memory', 'subagent']. Not mandatory this round (sigma_t = 0)."
+}

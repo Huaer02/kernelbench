@@ -1,0 +1,41 @@
+--- SKILL.md (current)
++++ SKILL.md (candidate)
+@@ -48,7 +48,14 @@
+ ## 4. Bounded tuning
+ 
+ - Make at most one bounded sweep over block size, vector width, launch shape and unroll
+-  factor, measured with CUDA events in a single script; select by median latency.
++  factor, driven by a plain Python loop over explicit parameter tuples; either edit the
++  candidate and re-run `kb-eval compile` / `kb-eval bench` per point, or dispatch variants
++  from one small script. Do not synthesize kernel source with nested preprocessor macros or
++  generated code strings — silent expansion breakage burns turns; use explicit template
++  arguments or a hand-written dispatch table. Select by median latency.
++- Keep every sweep iteration end-to-end runnable: if a sweep script fails to build or run,
++  repair it at most once, then abandon it and continue tuning against the last passing
++  `model_new.py`.
+ - Stop when the kernel is within a few percent of the measured ceiling, or when two
+   consecutive measurements stop improving; finalize instead of exploring further.
+ - Add fast-math intrinsics only after correctness passes, and re-run `kb-eval check`
+@@ -59,5 +66,22 @@
+ - Leave `/workspace/model_new.py` importable, correct and benchmarked, then report the kernel
+   design, the measured latency / speedup and the remaining gap to the ceiling.
+ 
++### Time-boxed inspection and an early, always-present candidate file
++- Time-box inspection: `kb-eval info` plus reading `/workspace/model.py` is enough to
++  classify the operator. Do not spend turns reading harness/grader sources (`kb-eval`, the
++  `kernelbench` package, the static checker, timing utilities) — they describe the scoring
++  machinery, not the operator.
++- Write `/workspace/model_new.py` as soon as the input shapes, dtypes and math are known,
++  then run `kb-eval compile` and `kb-eval check` on it. A missing or unverified candidate
++  file scores zero regardless of how much was learned; never end a turn sequence without a
++  written, importable `model_new.py` in the workspace.
++- Milestone: the candidate must exist and pass `kb-eval check` before any tuning work, and
++  well before the turn budget runs out. If it does not pass yet, stop exploring and ship the
++  simplest correct kernel (single-pass vectorized elementwise, or one block per row) first.
++- Measure with `kb-eval bench` against `/workspace/model_new.py`. Build a private sweep
++  script only after a passing check, keep it to one file runnable in a single call, and reuse
++  the model's own inputs instead of allocating extra reference-sized GPU tensors — large
++  operators can exhaust device memory.
++
+ <!-- SLOW_UPDATE_START -->
+ <!-- SLOW_UPDATE_END -->

@@ -1,0 +1,25 @@
+{
+  "failure_reflection": "Both slow trajectories produced compiled, correct kernels but only matched eager performance on large pointwise activations. The agents then exhausted their turn budget on exploratory micro-sweeps or on reading evaluator/timing internals instead of converging. Root causes: no early roofline/bandwidth-ceiling classification, no copy-kernel calibration for memory-bound work, and no bounded autotune/finalization protocol.",
+  "success_reflection": "No successful trajectories were supplied, so the baseline core should be retained. The reusable success pattern to encode is: classify arithmetic intensity first, calibrate the practical memory-bandwidth ceiling with a pure copy kernel, use packed coalesced accesses, run one bounded parameter sweep, then finalize once the candidate is within noise of the calibrated ceiling.",
+  "ranked_edits": [
+    {
+      "op": "add",
+      "title": "Roofline and bandwidth-ceiling gate before tuning",
+      "rule_markdown": "Before deep tuning, classify the reference workload as compute-bound or memory-bound. For memory-bound pointwise/activation patterns, benchmark a pure copy kernel that moves the same bytes and treat its latency as the practical ceiling. If the candidate is within a few percent of that ceiling or of eager, stop tuning and finalize; do not spend turns chasing large speedups from an unfusible standalone memory-bound operation.",
+      "rationale": "The slow trajectories kept tuning kernels that were already limited by global-memory bandwidth. A roofline gate prevents wasted search and sets realistic stopping criteria."
+    },
+    {
+      "op": "add",
+      "title": "Bounded single-script autotune and turn-budget discipline",
+      "rule_markdown": "Implement one correct vectorized kernel first. Then run at most one bounded sweep over block size, vector width, exact-grid versus grid-stride launch, and optional cache policy in a single standalone timing script using CUDA events with L2 flushing. Select by median latency, confirm numerical correctness, run the standard compile/check/bench commands, and finalize. Avoid inspecting evaluator internals or launching repeated manual sweeps after measurements stop improving.",
+      "rationale": "Both slow trajectories exhausted turns on exploratory sweeps or source inspection. A bounded protocol forces convergence and preserves budget for correctness and final benchmarking."
+    },
+    {
+      "op": "add",
+      "title": "Packed coalesced accesses for streaming elementwise kernels",
+      "rule_markdown": "For memory-bound elementwise kernels, prefer 128-bit packed loads/stores when alignment and element count allow, use `__restrict__` pointers, handle scalar tails explicitly, and use grid-stride loops for shape robustness. Include a copy-kernel baseline in the same sweep to quantify non-memory overhead. Apply fast-math intrinsics only after correctness is established, and avoid shared memory, atomics, or cache hints for pure streaming unless measured to help.",
+      "rationale": "Packed coalesced accesses maximize effective bandwidth and the copy baseline distinguishes unavoidable memory cost from kernel overhead, preventing false optimization targets."
+    }
+  ],
+  "updated_meta_guidance": "Prioritize roofline classification and one bounded autotune pass before any deep exploration. For memory-bound elementwise kernels, calibrate with a copy-kernel baseline and stop when within noise of the bandwidth ceiling. Preserve compilation, static-check, and numerical-correctness gates before performance tuning, and avoid spending turns on evaluator-source inspection."
+}

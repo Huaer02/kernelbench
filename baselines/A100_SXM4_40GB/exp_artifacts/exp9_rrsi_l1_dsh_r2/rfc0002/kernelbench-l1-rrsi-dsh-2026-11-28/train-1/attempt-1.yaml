@@ -1,0 +1,20 @@
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level1-train
+    task_id: level1-019-relu
+  time: '2026-11-28T14:33:55Z'
+  score: 75.25
+  cost: 0.0
+  duration_ms: 507800.0
+  n_input_tokens: 214323
+  n_cache_tokens: 201600
+  n_output_tokens: 17300
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level1-train
+    task_id: level1-026-gelu
+  time: '2026-11-28T14:33:55Z'
+  score: 75.29
+  cost: 0.0
+  duration_ms: 667990.0
+  n_input_tokens: 273504
+  n_cache_tokens: 262912
+  n_output_tokens: 24687

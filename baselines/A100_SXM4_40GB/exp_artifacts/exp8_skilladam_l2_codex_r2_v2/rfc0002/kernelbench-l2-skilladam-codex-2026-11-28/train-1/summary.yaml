@@ -1,0 +1,11 @@
+time: '2026-11-28T12:43:13Z'
+score_mean: 62.89
+score_std: null
+pass@k: 100.0
+n_attempt: 1
+cost: 0.0
+duration_ms: 1465860.0
+n_input_tokens: 1860052
+n_cache_tokens: 1835136
+n_output_tokens: 54787
+summary: Step 1 (v1, accepted=True)

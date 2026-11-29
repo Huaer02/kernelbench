@@ -1,0 +1,21 @@
+experiment_id: kernelbench-l1-rrsi-dsh-2026-11-28
+status: draft
+submit_time: '2026-11-28T14:33:55Z'
+harness_name: DeepSeek Harness
+harness_version: 0.1.0
+harness_setting:
+  max_turns: 14
+  run_timeout: 15m
+  regime: split_train_test
+  split_mode: manual_tasks
+model_name: deepseek-flash
+model_provider: penguin-go
+thinking_level: max
+algorithm: rrsi-rsi-toolkit
+training_data:
+- penguinharness-benchmark-kernelbench-level1-train
+test_data:
+- penguinharness-benchmark-kernelbench-level1-test
+author:
+  name: Prism-Shadow
+  homepage: https://github.com/Prism-Shadow

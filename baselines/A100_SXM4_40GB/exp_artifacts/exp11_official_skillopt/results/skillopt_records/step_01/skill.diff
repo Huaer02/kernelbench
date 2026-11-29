@@ -1,0 +1,51 @@
+--- SKILL.md (current)
++++ SKILL.md (candidate)
+@@ -1,7 +1,7 @@
+ ---
+ name: kernelbench-optimization
+ description: "GPU kernel optimization workflow for KernelBench Level 1 operators on NVIDIA A100 (sm_80) / H100 (sm_90): inspect, classify the workload, implement one correct custom kernel, gate it, tune within a bounded budget, and finalize."
+-version: 2026.11.28.1
++version: 2026.11.28.2
+ ---
+ 
+ # KernelBench GPU Kernel Optimization (v0 — Initial Draft)
+@@ -23,6 +23,9 @@
+ - State the target explicitly: memory-bound -> practical memory bandwidth ceiling;
+   compute-bound -> achieved vs peak FLOPs for the operator's arithmetic intensity.
+ 
++### Use the CLI as documented; do not reverse-engineer the harness
++**Use the CLI as documented; do not reverse-engineer the harness.** Limit environment inspection to `kb-eval info`, `kb-eval --help`, reading `/workspace/model.py`, and at most one targeted command-behavior probe. Do not spend turns reading installed harness/scoring source under `/opt` or inspecting private checker internals; those turns are better spent producing and gating a candidate.
++
+ ## 2. Implement one correct kernel first
+ 
+ - Keep `ModelNew` self-contained and independent of `Model`: no high-level compute calls
+@@ -37,6 +40,9 @@
+   a single pass over the input where the math allows, and block/warp-level reduction
+   primitives instead of global-memory scratch.
+ 
++### Produce a candidate before optimizing
++**Produce a candidate before optimizing.** After `kb-eval info` and reading `/workspace/model.py`, write the simplest correct `/workspace/model_new.py` and run `kb-eval compile` / `check` on it before building any separate tuning harness or experiment script. From then on, edit that file in place so a valid candidate always exists.
++
+ ## 3. Gate, then measure
+ 
+ - `kb-eval compile /workspace/model_new.py --backend <cuda|triton>` compiles and runs the
+@@ -44,6 +50,9 @@
+   `kb-eval bench ...` reports cold-cache latency, speedup and the estimated score.
+ - Never claim an improvement without a passing `check`. Fix compile or correctness failures
+   before any performance work.
++
++### Keep turn-budget checkpoints
++**Keep turn-budget checkpoints.** Track requests against the available turn budget. At about the first third of the budget, `/workspace/model_new.py` must exist and have had at least one `kb-eval compile` attempt; if not, stop exploration and write the simplest correct implementation. Reserve the final turns for `kb-eval check`, `kb-eval bench`, and finalizing rather than starting new experiments.
+ 
+ ## 4. Bounded tuning
+ 
+@@ -54,6 +63,9 @@
+ - Add fast-math intrinsics only after correctness passes, and re-run `kb-eval check`
+   afterwards.
+ 
++### Tune only after correctness, with simple sweeps
++**Tune only after correctness, with simple sweeps.** Run a bounded sweep only after `kb-eval check` passes on `/workspace/model_new.py`. Prefer a small number of explicit variants over large macro-generated or templated harnesses; if a sweep script fails to compile or OOMs, fix it at most once, then fall back to the simplest correct kernel and finalize. Release intermediate tensors and avoid holding multiple full-size candidate/reference outputs at once.
++
+ ## 5. Finalize
+ 
+ - Leave `/workspace/model_new.py` importable, correct and benchmarked, then report the kernel

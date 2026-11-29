@@ -1,0 +1,1 @@
+Complete the supplied benchmark task. If a learned task-solving Skill is installed in your Agent State, read its SKILL.md and relevant supporting files before substantive task actions, and apply it to this task.

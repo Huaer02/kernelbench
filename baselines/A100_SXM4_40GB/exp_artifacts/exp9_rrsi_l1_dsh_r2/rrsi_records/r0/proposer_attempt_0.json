@@ -1,0 +1,41 @@
+{
+  "action": "done",
+  "summary": "Added a persistent constraint/validation gate to the harness skill and explicit noise-aware benchmark defaults to config.",
+  "edits": [
+    {
+      "id": "C1",
+      "component": "skill",
+      "hypothesis": "Adding an explicit constraint-extraction and validation gate to the harness procedure will prevent late source-validation failures and force optimization-class reasoning before implementation, reducing wasted turns.",
+      "targets_mode": "procedure",
+      "why_not_lower_lever": "A one-off prompt reminder is not persistent and was already insufficient; the harness skill is the durable procedure the agent must read at task start, so the gate belongs there.",
+      "trigger_condition": "At task start before writing code, after every source edit, and before final submission.",
+      "predicted_affected": [
+        "static_validation_pass_rate",
+        "turns_to_first_valid_implementation",
+        "correctness_regression_rate",
+        "benchmark_decision_quality"
+      ],
+      "retroactive_check": "In the next trajectory, confirm constraints are recorded before coding, compile/static checks run immediately after each edit, and no late sanitation-only turn is needed; compare turn count and validation failures.",
+      "regression_risk": "More frequent checks can add small per-edit overhead and may slow exploration; if validation commands are expensive, the agent may need to batch checks while still validating before benchmarking."
+    },
+    {
+      "id": "C2",
+      "component": "config",
+      "hypothesis": "Encoding repeat count and a minimum meaningful delta in config will make benchmark comparisons noise-aware and reduce overfitting launch parameters to run-to-run variance.",
+      "targets_mode": "config_defaults",
+      "why_not_lower_lever": "A prose reminder can be skipped under turn pressure; explicit config defaults make the measurement policy the default behavior of the procedure.",
+      "trigger_condition": "Whenever benchmarking a candidate or comparing launch/configuration sweeps.",
+      "predicted_affected": [
+        "benchmark_variance_overfitting",
+        "launch_parameter_decision_quality",
+        "score_stability"
+      ],
+      "retroactive_check": "Check future benchmark logs for repeated trials, median-based comparisons, and rejection of sub-threshold deltas; compare final recorded result against selected best.",
+      "regression_risk": "Repeat benchmarks cost additional time; a fixed minimum delta could discard small but real improvements if set too high."
+    }
+  ],
+  "updated_files": {
+    "skills/rrsi-harness/SKILL.md": "---\nname: rrsi-harness\ndescription: Harness of this Agent - read it in full before your first substantive action on a task.\nversion: 2026.11.28.2\n---\n\n# Harness\n\nThis Skill is the harness this Agent runs by: the procedure it follows, what it keeps in context,\nwhat it writes, when it delegates, and which tools, nested Skills and state files it uses. Read it\nin full before your first substantive action on a task and follow it.\n\nRead `config.yaml` for procedure settings, `tools/tools.yaml` for registered helpers, and\n`state/notes.yaml` for generic notes. These are instructions for this Skill, not automatic engine\nconfiguration. A new executable helper or nested Skill must be called from the procedure that\nuses it.\n\n## Context\n\nRead the task's own statement first, and nothing about how the task is graded.\n\n## Procedure\n\n1. Before writing code, extract and record the task's correctness tolerance, benchmark method, source-validation rules, and allowed implementation surface. Do not carry assumptions from another task.\n2. Run `kb-eval info` to inspect the active GPU hardware and reference operator latency. Classify the operator as memory-bound, compute-bound, or mixed, and name the likely optimization families before implementation.\n3. Implement `class ModelNew(nn.Module)` in `/workspace/model_new.py` using inline CUDA C++ (`load_inline`) or Triton (`@triton.jit`).\n4. After every source edit, run the available compile and static-validation checks immediately. Treat comments, docstrings, identifiers, and other source text as part of the checked surface. Resolve validation failures before doing further performance work.\n5. Benchmark with repeated trials and compare medians. Use the repeat count and minimum meaningful delta from `config.yaml`; stop tuning a dimension when candidate differences fall within observed run-to-run noise.\n6. After the final edit, re-run numerical correctness and record final benchmark evidence from that same version.\n\n## Delegation\n\nDo the work yourself unless the task is large enough that a subagent saves more than it costs.\n\n## Output\n\nProduce `/workspace/model_new.py` with `class ModelNew(nn.Module)` and verify it passes `kb-eval check` before finishing.\n",
+    "skills/rrsi-harness/config.yaml": "# Numbers the harness runs by. Edit here, never in the procedure text.\nmax_steps: 40\nretry_limit: 2\nbenchmark_repeats: 5\nmin_meaningful_delta_pct: 5.0\ncontext_budget_note: keep the task statement and the current plan; drop resolved exploration\n"
+  }
+}

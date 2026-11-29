@@ -1,0 +1,20 @@
+[use_skills]
+skillopt-rsi-toolkit
+[/use_skills]
+
+Run an end-to-end SkillOpt experiment on KernelBench following skillopt-rsi-toolkit (SKILL.md, initialization.md, benchmark.md, training.md, and evaluation.md):
+
+- Target Agent: `kb_target` (in `default_project`, using `penguin-go/deepseek-flash`, `thinking=max`, `max_turns=14`).
+- Train Benchmark: `penguinharness-benchmark-kernelbench-level1-rep-train` (directory: `/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home/projects/default_project/agents/system_agent/app/data/benchmark/penguinharness-benchmark-kernelbench-level1-rep-train`), restricted to 1 Train case: `CASE-003-level1-026-gelu` (`level1-026-gelu`).
+- Test Benchmark: `penguinharness-benchmark-kernelbench-level1-rep-test` (directory: `/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home/projects/default_project/agents/system_agent/app/data/benchmark/penguinharness-benchmark-kernelbench-level1-rep-test`), restricted to 1 Test case: `CASE-005-level1-040-layernorm` (`level1-040-layernorm`).
+- Schedule & Budget: 1 epoch / 1 fast-update step (`T=1`, `L_1=4`, `run_timeout=15m`, `max_turns=14`), followed by 1 repetition (`R=1`) on the Test case comparing frozen `baseline` vs frozen `final`.
+- Host Harbor / GPU Execution Environment (single NVIDIA A100 GPU 0 — MUST run strictly 1 Harbor trial at a time, concurrency=1):
+  - Data repo checkout: `/home/pangy/workspace/repos/kernelbench` (commit `e668acb97594019c9e055151f2ba8ecebf7587de`)
+  - `ADAPTER_DIR="/home/pangy/workspace/repos/penguin-harness-benchmark/agents"`
+  - `PYTHONPATH="/home/pangy/workspace/repos/kernelbench/adapters:$ADAPTER_DIR"`
+  - Harbor binary: `/home/pangy/.local/bin/harbor`
+  - Pass `--extra-docker-compose /home/pangy/workspace/repos/kernelbench/docker/gpu-compose.yaml --ak penguin_version=0.2.20 --ak thinking=max --ak run_timeout=15m --ak max_turns=14 --ak install_bundle=/home/pangy/workspace/cache/bundles/penguin-0.2.20-linux-x64.tar.gz --ak host_penguin_home=/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home -k 1 -n 1`
+- Deliverables:
+  1. Keep all learning records, frozen `baseline` / `final` archives, and a summary JSON/Markdown report under `/home/pangy/workspace/jobs/exp11_official_skillopt/results/`.
+  2. Append the complete `baseline` and `final` evaluation entries to the Test Benchmark `scoreboard.yaml`.
+  3. Return a concise summary of Step 0, Step 1, `baseline`, `final`, `final_minus_baseline`, `scoreboard.yaml` verification, and any friction encountered.

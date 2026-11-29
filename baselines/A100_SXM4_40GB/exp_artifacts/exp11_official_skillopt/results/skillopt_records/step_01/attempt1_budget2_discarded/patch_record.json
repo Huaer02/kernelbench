@@ -1,0 +1,28 @@
+{
+  "step": 1,
+  "cosine_edit_budget_L_t": 2,
+  "n_proposed": 2,
+  "n_applied": 2,
+  "applied": [
+    {
+      "op": "add",
+      "title": "Time-boxed inspection and an early, always-present candidate file",
+      "location": "## 1. Inspect before writing code",
+      "rationale": "Directly addresses the observed zero-score mode: the budget was spent on grader internals and on experiments before any candidate file existed. A milestone plus an explicit prohibition on harness-source spelunking converts the available turns into a checked artifact, and routing measurement through `kb-eval bench` avoids the scratch-script OOM and wasted allocation."
+    },
+    {
+      "op": "replace",
+      "title": "Sweep by editing the candidate, not by generated kernel source",
+      "location": "## 4. Bounded tuning",
+      "rationale": "One trial lost turns to a macro-expanded codegen template that broke, then to rewriting the tuner; the other lost turns to an oversized private harness. Bounding the mechanism (explicit tuples, edit-and-bench) and capping repair attempts keeps tuning subordinate to the always-valid candidate file, and generalizes across operators."
+    }
+  ],
+  "skipped": [],
+  "slow_block_preserved": true,
+  "optimizer_usage": {
+    "calls": 1,
+    "input_tokens": 7249,
+    "output_tokens": 2783,
+    "model": "penguin-go/deepseek-flash"
+  }
+}

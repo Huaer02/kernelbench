@@ -1,0 +1,543 @@
+{
+  "schema": "penguinharness-kernelbench-skillopt-report/v1",
+  "method": "skillopt",
+  "experiment_version": "exp11-official-skillopt-kb-l1-2026-11-28",
+  "component_versions": {
+    "toolkit": {
+      "skillopt-rsi-toolkit": "2026.11.20.1",
+      "training_reference": "2026.10.30.1",
+      "evaluation_reference": "2026.10.30.1"
+    },
+    "runner": {
+      "harbor": "0.23.0"
+    },
+    "harness": {
+      "penguin_cli": "0.2.20",
+      "node": "24.18.0",
+      "install_bundle_sha256": "ae21e4cbc0ad7cf7817e500c82b4da862c7f844ea1cdefce69aa93bf430fde1f",
+      "adapter": "penguin_agent:PenguinAgent",
+      "adapter_repo_commit": "833e74394f63db0b0128f6523b002111420bfe07 (dirty: agents/penguin_agent/run.sh modified)"
+    },
+    "benchmark": {
+      "train": "penguinharness-benchmark-kernelbench-level1-rep-train@0.2.0",
+      "test": "penguinharness-benchmark-kernelbench-level1-rep-test@0.2.0"
+    },
+    "task_repo": {
+      "path": "/home/pangy/workspace/repos/kernelbench",
+      "head_commit": "5f7f22f50cc63a107cd449a4d16736f76b5fd75f",
+      "working_tree": "dirty (2832 modified tracked files)",
+      "statement_commit": "e668acb97594019c9e055151f2ba8ecebf7587de",
+      "statement_commit_present": false
+    },
+    "model": {
+      "provider": "penguin-go",
+      "model_id": "deepseek-flash",
+      "thinking_level": "max",
+      "max_turns": 14,
+      "run_timeout": "15m"
+    },
+    "hardware": {
+      "gpu": "NVIDIA A100-SXM4-40GB",
+      "driver": "550.163.01",
+      "cuda": "12.4"
+    },
+    "controller_model": {
+      "provider": "penguin-go",
+      "model_id": "deepseek-flash"
+    }
+  },
+  "benchmark_id": "penguinharness-benchmark-kernelbench-level1-rep-test",
+  "test_cases": [
+    "CASE-005-level1-040-layernorm"
+  ],
+  "training_unit_id": "penguinharness-benchmark-kernelbench-level1-rep-train",
+  "training_cases": [
+    "CASE-003-level1-026-gelu"
+  ],
+  "fixed_reader": {
+    "template": "training/reader_prompt.j2",
+    "adapter_option": "prompt_template_path",
+    "text": "Complete the supplied benchmark task. If a learned task-solving Skill is installed in your Agent State, read its SKILL.md and relevant supporting files before substantive task actions, and apply it to this task.",
+    "note": "AGENTS.md in agent_state_tar is installed but not delivered into the prompt; the same reader text is prepended to the task instruction instead"
+  },
+  "selection": {
+    "source": "train_all",
+    "task_ids": [
+      "level1-026-gelu"
+    ],
+    "overlap_with_train": true,
+    "aggregation": "mean score_100 over the selection set (single case)",
+    "note": "overlapping selection scores are training measurements, not held-out validation"
+  },
+  "optimizer": {
+    "model": "penguin-go/deepseek-flash",
+    "config": {
+      "epochs": 1,
+      "fast_steps_T": 1,
+      "L_max": 4,
+      "L_min": 2,
+      "L_1": 4,
+      "rollout_batch": 40,
+      "reflection_minibatch": 8,
+      "analyst_passes": 1,
+      "slow_update": "not scheduled (epoch 2 onward only)",
+      "acceptance": "strict improvement of the selection score"
+    },
+    "usage": {
+      "reflection_calls": 3,
+      "input_tokens": 22986,
+      "output_tokens": 10793,
+      "note": "step_01's patch record was superseded by the deterministic re-application; its call usage was read from the run output, the other two from their patch records",
+      "calls": [
+        {
+          "round": "step_01 attempt 1 (budget 2, discarded)",
+          "input_tokens": 7249,
+          "output_tokens": 2783,
+          "source": "skillopt_records/step_01/attempt1_budget2_discarded/patch_record.json"
+        },
+        {
+          "round": "step_01 (budget 4, superseded record)",
+          "input_tokens": 7249,
+          "output_tokens": 4150,
+          "source": "run output before the re-application overwrote the patch record"
+        },
+        {
+          "round": "step_01c (budget 4, accepted candidate)",
+          "input_tokens": 8488,
+          "output_tokens": 3860,
+          "source": "skillopt_records/step_01c/patch_record.json"
+        }
+      ]
+    }
+  },
+  "states": {
+    "baseline": {
+      "tar": "states/state_base_baseline.tar.gz",
+      "contents": [
+        "AGENTS.md"
+      ],
+      "state_sha256": "c7529881847decfe5294a23a0f65d67be28545d7666ba1e244bda31a673e7e46"
+    },
+    "v0": {
+      "tar": "states/state_v0_init.tar.gz",
+      "skill": "skills/v0/SKILL.md",
+      "state_sha256": "cc3ed3b34ba2dadcd7506f11e424f01c9c59c8ed4f522b40a8e81c8df90f52ad",
+      "skill_sha256": "ed624a8d6eb464171b402a7f2169fdc92d083594c20be14ad8716428cad23116",
+      "skill_version": "2026.11.28.1"
+    },
+    "v1": {
+      "tar": "states/state_v1_candidate.tar.gz",
+      "skill": "skillopt_records/step_01/candidate_SKILL.md",
+      "state_sha256": "d0e17f45e7d8b51ea837adc5cf6fd972f9dad9a829ce7104f365d00ba1d6d32d",
+      "skill_sha256": "30988b589d0d4eccac6ff96e91ca962447fe505c548f4b678869e11ca4dbda38",
+      "skill_version": "2026.11.28.2"
+    },
+    "v2": {
+      "tar": "states/state_v2_candidate.tar.gz",
+      "skill": "skillopt_records/step_01c/candidate_SKILL.md",
+      "state_sha256": "5080c3328f399cd2a0a939e7b79032d9dc0427853e3919fbccc9b7753e4ea10d",
+      "skill_sha256": "5d79dbf6e41ac352a102f82bddd1a74bdd968aa8088bb083965f62a934a33aac",
+      "skill_version": "2026.11.28.3"
+    },
+    "final": {
+      "tar": "states/state_final.tar.gz",
+      "skill": "skillopt_records/step_01c/candidate_SKILL.md",
+      "state_sha256": "5080c3328f399cd2a0a939e7b79032d9dc0427853e3919fbccc9b7753e4ea10d",
+      "skill_sha256": "5d79dbf6e41ac352a102f82bddd1a74bdd968aa8088bb083965f62a934a33aac",
+      "skill_version": "2026.11.28.3"
+    }
+  },
+  "learning_history": {
+    "curve_kind": "benchmark_score",
+    "steps": [
+      {
+        "step": 0,
+        "native_stage": "initial_skill_evaluation",
+        "curve_kind": "benchmark_score",
+        "measurement_role": "selection",
+        "skill_version": "v0",
+        "task_ids": [
+          "level1-026-gelu"
+        ],
+        "scores": [
+          0.0
+        ],
+        "mean_score_100": 0.0,
+        "accepted": true,
+        "retained_version": "v0",
+        "method_state": {
+          "stage": "initialization",
+          "edit_budget_L_t": null,
+          "n_edits_applied": 0,
+          "selection_source": "train_all",
+          "selection_tasks": [
+            "level1-026-gelu"
+          ]
+        },
+        "cost_usd": 0.02041,
+        "duration_ms": 250310,
+        "tokens": {
+          "cached_input": 382464,
+          "uncached_input": 31612,
+          "output": 25902,
+          "total_input": 414076,
+          "total": 439978
+        },
+        "trials": [
+          {
+            "trial_id": "level1-026-gelu__Yr6Pd9c",
+            "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s0b-init-level1-026-gelu/level1-026-gelu__Yr6Pd9c",
+            "score_100": 0.0,
+            "compiled": false,
+            "correctness": false,
+            "speedup_eager": null,
+            "agent_status": "max_turns",
+            "requests": 15,
+            "cost_usd": 0.02041,
+            "duration_ms": 250310,
+            "session_id": "harbor:level1-026-gelu__Yr6Pd9c",
+            "reader": "prompt_template_path"
+          }
+        ],
+        "notes": "Draft Skill measured on the fixed selection set; accepted as the first checkpoint."
+      },
+      {
+        "step": 1,
+        "native_stage": "rollout_reflection_selection",
+        "curve_kind": "benchmark_score",
+        "measurement_role": "rollout",
+        "skill_version": "v0",
+        "task_ids": [
+          "level1-026-gelu"
+        ],
+        "scores": [
+          0.0
+        ],
+        "mean_score_100": 0.0,
+        "accepted": null,
+        "retained_version": "v0",
+        "method_state": {
+          "edit_budget_L_t": 4,
+          "failure_count": 1,
+          "success_count": 0
+        },
+        "cost_usd": 0.01727,
+        "duration_ms": 480227,
+        "tokens": {
+          "cached_input": 354176,
+          "uncached_input": 20053,
+          "output": 23438,
+          "total_input": 374229,
+          "total": 397667
+        },
+        "trials": [
+          {
+            "trial_id": "level1-026-gelu__pR4P7yp",
+            "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1r-rollout-level1-026-gelu/level1-026-gelu__pR4P7yp",
+            "score_100": 0.0,
+            "compiled": false,
+            "correctness": false,
+            "speedup_eager": null,
+            "agent_status": "max_turns",
+            "requests": 15,
+            "cost_usd": 0.01727,
+            "duration_ms": 480227,
+            "session_id": "harbor:level1-026-gelu__pR4P7yp",
+            "reader": "prompt_template_path"
+          }
+        ],
+        "notes": "Fresh rollout batch with the frozen working Skill; evidence for the reflection."
+      },
+      {
+        "step": 1,
+        "native_stage": "candidate_selection_gate",
+        "curve_kind": "benchmark_score",
+        "measurement_role": "selection",
+        "skill_version": "v1",
+        "task_ids": [
+          "level1-026-gelu"
+        ],
+        "scores": [
+          0.0
+        ],
+        "mean_score_100": 0.0,
+        "accepted": false,
+        "retained_version": "v0",
+        "method_state": {
+          "edit_budget_L_t": 4,
+          "n_edits_applied": 4,
+          "reason": "tie 0.00 vs 0.00 -> no strict improvement",
+          "confound": "reader instruction not delivered by the adapter, so the candidate body was never opened"
+        },
+        "cost_usd": 0.015795,
+        "duration_ms": 305021,
+        "tokens": {
+          "cached_input": 361856,
+          "uncached_input": 25895,
+          "output": 19358,
+          "total_input": 387751,
+          "total": 407109
+        },
+        "trials": [
+          {
+            "trial_id": "level1-026-gelu__vvSAwqn",
+            "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1-cand-v1-level1-026-gelu/level1-026-gelu__vvSAwqn",
+            "score_100": 0.0,
+            "compiled": false,
+            "correctness": false,
+            "speedup_eager": null,
+            "agent_status": "max_turns",
+            "requests": 15,
+            "cost_usd": 0.015795,
+            "duration_ms": 305021,
+            "session_id": "harbor:level1-026-gelu__vvSAwqn",
+            "reader": "agents_md (not delivered)"
+          }
+        ],
+        "notes": "Rejected candidate attempt A (fast patches were not readable by the agent in this trial)."
+      },
+      {
+        "step": 1,
+        "native_stage": "candidate_selection_gate",
+        "curve_kind": "benchmark_score",
+        "measurement_role": "selection",
+        "skill_version": "v2",
+        "task_ids": [
+          "level1-026-gelu"
+        ],
+        "scores": [
+          74.55
+        ],
+        "mean_score_100": 74.55,
+        "accepted": true,
+        "retained_version": "v2",
+        "method_state": {
+          "edit_budget_L_t": 4,
+          "n_edits_applied": 4,
+          "n_proposed": 4,
+          "failure_count": 2,
+          "success_count": 0,
+          "gate": "74.55 > 0.00 (strict improvement)"
+        },
+        "cost_usd": 0.012745,
+        "duration_ms": 570141,
+        "tokens": {
+          "cached_input": 270976,
+          "uncached_input": 9698,
+          "output": 18524,
+          "total_input": 280674,
+          "total": 299198
+        },
+        "trials": [
+          {
+            "trial_id": "level1-026-gelu__Sjyei5b",
+            "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1r-cand-v2-level1-026-gelu/level1-026-gelu__Sjyei5b",
+            "score_100": 74.55,
+            "compiled": true,
+            "correctness": true,
+            "speedup_eager": 0.9752,
+            "agent_status": "max_turns",
+            "requests": 15,
+            "cost_usd": 0.012745,
+            "duration_ms": 570141,
+            "session_id": "harbor:level1-026-gelu__Sjyei5b",
+            "reader": "prompt_template_path"
+          }
+        ],
+        "notes": "Accepted candidate attempt B, re-reflected on reader-corrected rollouts."
+      }
+    ],
+    "superseded_measurements": {
+      "step_0_broken_reader": {
+        "trial_id": "level1-026-gelu__zrwo2Pn",
+        "score_100": 0.0,
+        "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s0-init-level1-026-gelu/level1-026-gelu__zrwo2Pn"
+      },
+      "step_1_rollout_broken_reader": {
+        "trial_id": "level1-026-gelu__myFNsF6",
+        "score_100": 0.0,
+        "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/s1-rollout-level1-026-gelu/level1-026-gelu__myFNsF6"
+      }
+    },
+    "rejected_candidates": [
+      {
+        "skill_version": "v1",
+        "score_100": 0.0,
+        "retained": "v0",
+        "trial_id": "level1-026-gelu__vvSAwqn"
+      }
+    ]
+  },
+  "baseline": {
+    "variant": "baseline",
+    "phase": "test",
+    "state_version": "baseline",
+    "state_sha256": "c7529881847decfe5294a23a0f65d67be28545d7666ba1e244bda31a673e7e46",
+    "skill": null,
+    "case_id": "CASE-005-level1-040-layernorm",
+    "run": 1,
+    "runs": 1,
+    "score": 100.0,
+    "repetition_scores": [
+      100.0
+    ],
+    "mean": 100.0,
+    "std": null,
+    "speedup_eager": 16.2641,
+    "compiled": true,
+    "correctness": true,
+    "agent_status": "max_turns",
+    "cost_usd": 0.028449,
+    "duration_ms": 310975,
+    "tokens": {
+      "total_input": 510101,
+      "cached_input": 482176,
+      "uncached_input": 27925,
+      "output": 40394,
+      "total": 550495
+    },
+    "session_id": "harbor:level1-040-layernorm__9uV88qY",
+    "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/test-baseline-level1-040-layernorm-r1/level1-040-layernorm__9uV88qY",
+    "reader": "prompt_template_path"
+  },
+  "final": {
+    "variant": "final",
+    "phase": "test",
+    "state_version": "final",
+    "state_sha256": "5080c3328f399cd2a0a939e7b79032d9dc0427853e3919fbccc9b7753e4ea10d",
+    "skill_version": "2026.11.28.3",
+    "skill_sha256": "5d79dbf6e41ac352a102f82bddd1a74bdd968aa8088bb083965f62a934a33aac",
+    "case_id": "CASE-005-level1-040-layernorm",
+    "run": 1,
+    "runs": 1,
+    "score": 100.0,
+    "repetition_scores": [
+      100.0
+    ],
+    "mean": 100.0,
+    "std": null,
+    "speedup_eager": 10.1,
+    "compiled": true,
+    "correctness": true,
+    "agent_status": "max_turns",
+    "cost_usd": 0.014694,
+    "duration_ms": 389389,
+    "tokens": {
+      "total_input": 312693,
+      "cached_input": 302208,
+      "uncached_input": 10485,
+      "output": 21583,
+      "total": 334276
+    },
+    "session_id": "harbor:level1-040-layernorm__2qSfiSX",
+    "trial_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs/test-final-level1-040-layernorm-r1/level1-040-layernorm__2qSfiSX",
+    "reader": "prompt_template_path"
+  },
+  "final_minus_baseline": 0.0,
+  "scoreboard": {
+    "path": "/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home/projects/default_project/agents/system_agent/app/data/benchmark/penguinharness-benchmark-kernelbench-level1-rep-test/scoreboard.yaml",
+    "entries": [
+      {
+        "version": 1,
+        "variant": "baseline",
+        "score": 100.0,
+        "cost": 0.028449,
+        "duration_ms": 310975,
+        "session_id": "harbor:level1-040-layernorm__9uV88qY"
+      },
+      {
+        "version": 2,
+        "variant": "final",
+        "score": 100.0,
+        "cost": 0.014694,
+        "duration_ms": 389389,
+        "session_id": "harbor:level1-040-layernorm__2qSfiSX"
+      }
+    ],
+    "note": "the Benchmark had no scoreboard.yaml; the two measured evaluation matrices were appended to a new file in the documented format"
+  },
+  "native_speedup_delta": -6.1641,
+  "totals": {
+    "train_accepted_path": {
+      "trials_detail": [
+        "s0b-init (Step 0)",
+        "s1r-rollout (Step 1 rollout)",
+        "s1r-cand-v2 (Step 1 selection)"
+      ],
+      "cost_usd": 0.050425,
+      "duration_ms": 1300678,
+      "tokens": {
+        "cached_input": 1007616,
+        "uncached_input": 61363,
+        "output": 67864,
+        "total_input": 1068979,
+        "total": 1136843
+      },
+      "trials": 3
+    },
+    "superseded_and_rejected_trials": {
+      "trials_detail": [
+        "s0-init (reader defect)",
+        "s1-rollout (reader defect)",
+        "s1-cand-v1 (rejected candidate)"
+      ],
+      "cost_usd": 0.036079,
+      "duration_ms": 669648,
+      "tokens": {
+        "cached_input": 820608,
+        "uncached_input": 64280,
+        "output": 42966,
+        "total_input": 884888,
+        "total": 927854
+      },
+      "trials": 3
+    },
+    "test": {
+      "trials_detail": [
+        "test-baseline r1",
+        "test-final r1"
+      ],
+      "cost_usd": 0.043143,
+      "duration_ms": 700364,
+      "tokens": {
+        "cached_input": 784384,
+        "uncached_input": 38410,
+        "output": 61977,
+        "total_input": 822794,
+        "total": 884771
+      },
+      "trials": 2
+    },
+    "all_trials": {
+      "cost_usd": 0.129647,
+      "duration_ms": 2670690,
+      "tokens": {
+        "cached_input": 2612608,
+        "uncached_input": 164053,
+        "output": 172807,
+        "total_input": 2776661,
+        "total": 2949468
+      },
+      "trials": 8
+    },
+    "optimizer": {
+      "cost_usd": null,
+      "note": "reflection calls are reported as tokens under optimizer.usage; the adapter records no price for them"
+    }
+  },
+  "deviations": [
+    "No continuous in-container training environment (GPU Harbor tasks are stateless); the controller orchestrated Step 0/Step 1 with one fresh trial per execution.",
+    "Training instructions stay in results/training/; Target states carry only the solving instruction and the working Skill.",
+    "The adapter does not deliver AGENTS.md into the prompt, so the toolkit's fixed reader was delivered through the adapter's prompt_template_path after the defect was measured; Step 0/Step 1 and both Test runs use that template.",
+    "Step 1 was attempted twice: candidate v1 (rejected under the reader defect, 0.00) and candidate v2 (accepted, 74.55). Both are in the learning record.",
+    "Trials are stored under results/harbor_jobs/ instead of the Benchmark package's .jobs/ directory.",
+    "The named task commit e668acb\u2026 is absent from the checkout; the local HEAD 5f7f22f\u2026 (dirty) is the task source of record."
+  ],
+  "friction": [
+    "Harbor/penguin adapter: AGENTS.md inside agent_state_tar is installed (listed in penguin-agent-state.txt) but never reaches the system prompt - the [developer_instructions] block stays empty in every trial inspected, including a previous experiment - so a reader instruction must travel through prompt_template_path or time_budget_note.",
+    "The Skill body is advertised only through its description; an agent must spend a turn on read_file to see the rules. Under a 14-request cap, models regularly skip it.",
+    "Reward saturation: reward = clip(0.5 + 0.25*log2(1+speedup),0,1) reaches 1.0 at 8x speedup, so both Test runs scored 100.00 although native speedups were 16.26x and 10.10x.",
+    "Turn budget: every one of the eight trials ended at max_turns (14 requests), and five of them - all training trials except the accepted-candidate run - never wrote /workspace/model_new.py; the model spent up to 11 of 14 requests on harness archaeology and scratchpad harnesses.",
+    "load_inline needs a writable build dir: agents hit FileNotFoundError on /root/.cache/torch_extensions when the container runs as a non-root user."
+  ]
+}

@@ -1,0 +1,20 @@
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level2-train
+    task_id: level2-001-conv2d-relu-biasadd
+  time: '2026-11-28T12:43:13Z'
+  score: 65.67
+  cost: 0.0
+  duration_ms: 649070.0
+  n_input_tokens: 897438
+  n_cache_tokens: 882816
+  n_output_tokens: 29850
+- source:
+  - benchmark_id: penguinharness-benchmark-kernelbench-level2-train
+    task_id: level2-004-conv2d-mish-mish
+  time: '2026-11-28T12:43:13Z'
+  score: 60.11
+  cost: 0.0
+  duration_ms: 816790.0
+  n_input_tokens: 962614
+  n_cache_tokens: 952320
+  n_output_tokens: 24937

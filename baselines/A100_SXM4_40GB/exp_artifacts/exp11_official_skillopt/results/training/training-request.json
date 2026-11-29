@@ -1,0 +1,73 @@
+{
+  "experiment_version": "exp11-official-skillopt-kb-l1-2026-11-28",
+  "method": "skillopt",
+  "train_benchmark": {
+    "package_id": "penguinharness-benchmark-kernelbench-level1-rep-train",
+    "package_version": "0.2.0",
+    "package_dir": "/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home/projects/default_project/agents/system_agent/app/data/benchmark/penguinharness-benchmark-kernelbench-level1-rep-train",
+    "cases": ["CASE-003-level1-026-gelu"],
+    "native_tasks": ["level1-026-gelu"],
+    "task_data_checkout": "/home/pangy/workspace/repos/kernelbench",
+    "task_data_head": "5f7f22f50cc63a107cd449a4d16736f76b5fd75f",
+    "statement_commit": "e668acb97594019c9e055151f2ba8ecebf7587de",
+    "statement_commit_present_in_checkout": false
+  },
+  "test_benchmark": {
+    "package_id": "penguinharness-benchmark-kernelbench-level1-rep-test",
+    "package_version": "0.2.0",
+    "cases": ["CASE-005-level1-040-layernorm"],
+    "native_tasks": ["level1-040-layernorm"]
+  },
+  "selection": {
+    "task_ids": ["level1-026-gelu"],
+    "source": "train_all",
+    "overlap_with_train": true,
+    "aggregation": "mean score_100 over the selection set",
+    "seeded_order": null
+  },
+  "schedule": {
+    "epochs": 1,
+    "rollout_batch_size": 40,
+    "reflection_minibatch": 8,
+    "merge_batch": 8,
+    "analyst_refinement_passes": 1,
+    "fast_steps_T": 1,
+    "edit_budget": {"l_max": 4, "l_min": 2, "L_1": 4, "rule": "training.md: a one-step run uses L_max"},
+    "slow_comparison_tasks": [],
+    "slow_update": "not scheduled (epoch 2 onward only)"
+  },
+  "target": {
+    "agent_id": "kb_target",
+    "project_id": "default_project",
+    "provider": "penguin-go",
+    "model_id": "deepseek-flash",
+    "thinking_level": "max",
+    "max_turns": 14,
+    "run_timeout": "15m",
+    "reader": "results/training/reader_prompt.j2 (prompt_template_path)"
+  },
+  "optimizer": {
+    "model": "penguin-go/deepseek-flash",
+    "temperature": 0.2,
+    "roles": "one analyst/merger/ranker call per fast step"
+  },
+  "acceptance_rule": "strict improvement of the selection score; ties retain the current Skill",
+  "runtime": {
+    "runner": "harbor 0.23.0",
+    "agent": "penguin_agent:PenguinAgent",
+    "penguin_version": "0.2.20",
+    "install_bundle": "/home/pangy/workspace/cache/bundles/penguin-0.2.20-linux-x64.tar.gz",
+    "extra_docker_compose": "/home/pangy/workspace/repos/kernelbench/docker/gpu-compose.yaml",
+    "gpus": ["0"],
+    "n_concurrent": 1,
+    "n_attempts": 1,
+    "host_penguin_home": "/home/pangy/workspace/jobs/exp11_official_skillopt/penguin_home"
+  },
+  "exports": {
+    "learning_records": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/skillopt_records",
+    "frozen_states": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/states",
+    "trials": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/harbor_jobs",
+    "report": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/experiment_report.json",
+    "summary": "/home/pangy/workspace/jobs/exp11_official_skillopt/results/experiment_summary.md"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "step": 1,
+  "cosine_edit_budget_L_t": 4,
+  "n_proposed": 4,
+  "n_applied": 4,
+  "applied": [
+    {
+      "op": "add",
+      "title": "Write the scored deliverable before tuning or tooling exploration",
+      "location": "## 2. Implement one correct kernel first",
+      "rationale": "Both failed trials never created `/workspace/model_new.py`; they spent their turn budget on environment inspection and scratchpad experiments. An explicit early-file checkpoint directly prevents the observed zero-score failure mode."
+    },
+    {
+      "op": "add",
+      "title": "Use the evaluation CLI as a documented black box",
+      "location": "## 1. Inspect before writing code",
+      "rationale": "Both failed trials consumed multiple early turns reading the CLI, static checker, timing code, and evaluation source before writing any candidate. Capping that exploration preserves turns for implementation, gating, and finalization."
+    },
+    {
+      "op": "replace",
+      "title": "Cap the sweep and stop debugging the sweep harness",
+      "location": "## 4. Bounded tuning",
+      "rationale": "The failed trials built increasingly complex scratchpad sweep harnesses and one ended while still fixing a malformed dispatch macro. The original one-sweep rule needs an explicit escape hatch that prevents harness debugging from consuming the run."
+    },
+    {
+      "op": "add",
+      "title": "Reserve the final turns for a gated deliverable",
+      "location": "## 3. Gate, then measure",
+      "rationale": "Both failed trials hit max turns without ever running compile/check/bench on the deliverable. A turn-budget checkpoint converts the final turns into a stopping check and preserves the best valid candidate."
+    }
+  ],
+  "skipped": [],
+  "slow_block_preserved": true,
+  "optimizer_usage": {
+    "calls": 1,
+    "input_tokens": 8488,
+    "output_tokens": 3860,
+    "model": "penguin-go/deepseek-flash"
+  }
+}
